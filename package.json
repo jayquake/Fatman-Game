@@ -1,0 +1,37 @@
+{
+  "name": "fatman-metroidvania",
+  "version": "0.1.0",
+  "description": "Fatman Metroidvania - A 2D side-scrolling game with Playwright automation",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "validate:sprites": "tsx automation/validate-sprites.ts",
+    "build:sprites": "tsx scripts/build-sprites.ts",
+    "build:stages": "tsx scripts/build-stages.ts",
+    "build:props": "tsx scripts/build-props.ts",
+    "build:enemies": "tsx scripts/build-enemies.ts",
+    "build:resize-backgrounds": "tsx scripts/resize-backgrounds.ts",
+    "build:style-placeholders": "tsx scripts/build-style-placeholders.ts",
+    "generate:sprites": "tsx scripts/generate-sprites.ts",
+    "play": "tsx automation/launch.ts",
+    "record": "tsx automation/recorder.ts",
+    "debug": "tsx automation/debug.ts",
+    "soak": "tsx automation/soak.ts"
+  },
+  "dependencies": {
+    "howler": "^2.2.4",
+    "phaser": "^3.80.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/howler": "^2.2.12",
+    "@types/node": "^25.4.0",
+    "playwright": "^1.49.0",
+    "sharp": "^0.33.2",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.4.0"
+  }
+}
