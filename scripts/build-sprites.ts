@@ -14,11 +14,14 @@ const ANCHOR_Y = 112;
 type ActionName =
   | 'idle'
   | 'run'
+  | 'rush'
   | 'jump'
+  | 'double-jump'
   | 'walk'
   | 'skid'
   | 'climb'
   | 'attack'
+  | 'breakdance-combo'
   | 'crouch'
   | 'crawl';
 
@@ -52,36 +55,47 @@ const LEGACY_FALLBACKS = {
 };
 
 const NEW_FATMAN_PRIMARY = {
-  idle: [
-    path.join(ROOT, 'fatmanSprites', 'idle', 'Fatman_idle 1', '3_01', 'Fatman_idle 1', '3_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'idle', 'Fatman_idle 2', '3_01', 'Fatman_idle 2', '3_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'idle', 'Fatman_idle 3', '3_01', 'Fatman_idle 3', '3_0001.png'),
-  ],
-  run: [
-    path.join(ROOT, 'fatmanSprites', 'run', 'Fatman_Run 1', '5_01', 'Fatman_Run 1', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'run', 'Fatman_Run 2', '5_01', 'Fatman_Run 2', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'run', 'Fatman_Run 3', '5_01', 'Fatman_Run 3', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'run', 'Fatman_Run 4', '5_01', 'Fatman_Run 4', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'run', 'Fatman_Run 5', '5_01', 'Fatman_Run 5', '5_0001.png'),
-  ],
-  jump: [
-    path.join(ROOT, 'fatmanSprites', 'jump', 'Fatman_Jump 1', '5_01', 'Fatman_Jump 1', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'jump', 'Fatman_Jump 2', '5_01', 'Fatman_Jump 2', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'jump', 'Fatman_Jump 3', '5_01', 'Fatman_Jump 3', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'jump', 'Fatman_Jump 4', '5_01', 'Fatman_Jump 4', '5_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'jump', 'Fatman_Jump 5', '5_01', 'Fatman_Jump 5', '5_0001.png'),
-  ],
+  idle: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'idle', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  run: Array.from({ length: 9 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'run', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  jump: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  doubleJump: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'double-jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  rush: Array.from({ length: 10 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'rush-jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  skid: Array.from({ length: 3 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'skid', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  attack: Array.from({ length: 5 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'attack', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  breakdanceCombo: Array.from({ length: 12 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'breakdance-combo', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  crouch: Array.from({ length: 3 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'crouch', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
 };
 
 const ACTIONS: ActionSpec[] = [
-  { name: 'idle', targetFrames: 12, hasTransparentBg: false, generatedDir: 'idle', primaryFiles: NEW_FATMAN_PRIMARY.idle, fallbackFiles: LEGACY_FALLBACKS.idle, frameRate: 10, repeat: -1 },
-  { name: 'run', targetFrames: 8, hasTransparentBg: false, generatedDir: 'run', primaryFiles: NEW_FATMAN_PRIMARY.run, fallbackFiles: LEGACY_FALLBACKS.run, frameRate: 12, repeat: -1 },
-  { name: 'jump', targetFrames: 5, hasTransparentBg: false, generatedDir: 'jump', primaryFiles: NEW_FATMAN_PRIMARY.jump, fallbackFiles: [...LEGACY_FALLBACKS.run, LEGACY_FALLBACKS.idle[0]], frameRate: 8, repeat: 0 },
+  { name: 'idle', targetFrames: 8, hasTransparentBg: true, generatedDir: 'idle', primaryFiles: NEW_FATMAN_PRIMARY.idle, fallbackFiles: LEGACY_FALLBACKS.idle, frameRate: 8, repeat: -1 },
+  { name: 'run', targetFrames: 9, hasTransparentBg: true, generatedDir: 'run', primaryFiles: NEW_FATMAN_PRIMARY.run, fallbackFiles: LEGACY_FALLBACKS.run, frameRate: 12, repeat: -1 },
+  { name: 'rush', targetFrames: 10, hasTransparentBg: true, generatedDir: 'run', primaryFiles: NEW_FATMAN_PRIMARY.rush, fallbackFiles: NEW_FATMAN_PRIMARY.run, frameRate: 14, repeat: -1 },
+  { name: 'jump', targetFrames: 8, hasTransparentBg: true, generatedDir: 'jump', primaryFiles: NEW_FATMAN_PRIMARY.jump, fallbackFiles: [...LEGACY_FALLBACKS.run, LEGACY_FALLBACKS.idle[0]], frameRate: 10, repeat: 0 },
+  { name: 'double-jump', targetFrames: 8, hasTransparentBg: true, generatedDir: 'jump', primaryFiles: NEW_FATMAN_PRIMARY.doubleJump, fallbackFiles: NEW_FATMAN_PRIMARY.jump, frameRate: 10, repeat: 0 },
   { name: 'walk', targetFrames: 6, hasTransparentBg: false, generatedDir: 'walk', fallbackFiles: [...LEGACY_FALLBACKS.walk, ...NEW_FATMAN_PRIMARY.run, ...LEGACY_FALLBACKS.run], frameRate: 8, repeat: -1 },
-  { name: 'skid', targetFrames: 3, hasTransparentBg: false, generatedDir: 'skid', fallbackFiles: [...LEGACY_FALLBACKS.skid, ...NEW_FATMAN_PRIMARY.run, ...LEGACY_FALLBACKS.run], frameRate: 8, repeat: 0 },
+  { name: 'skid', targetFrames: 3, hasTransparentBg: true, generatedDir: 'skid', primaryFiles: NEW_FATMAN_PRIMARY.skid, fallbackFiles: [...LEGACY_FALLBACKS.skid, ...NEW_FATMAN_PRIMARY.run, ...LEGACY_FALLBACKS.run], frameRate: 8, repeat: 0 },
   { name: 'climb', targetFrames: 4, hasTransparentBg: false, generatedDir: 'climb', fallbackFiles: [...NEW_FATMAN_PRIMARY.jump, ...NEW_FATMAN_PRIMARY.run], frameRate: 8, repeat: -1 },
-  { name: 'attack', targetFrames: 5, hasTransparentBg: false, generatedDir: 'attack', fallbackFiles: [...NEW_FATMAN_PRIMARY.run, ...NEW_FATMAN_PRIMARY.jump], frameRate: 11, repeat: 0 },
-  { name: 'crouch', targetFrames: 3, hasTransparentBg: false, generatedDir: 'crouch', fallbackFiles: [NEW_FATMAN_PRIMARY.idle[0], ...NEW_FATMAN_PRIMARY.run], frameRate: 6, repeat: -1 },
+  { name: 'attack', targetFrames: 5, hasTransparentBg: true, generatedDir: 'attack', primaryFiles: NEW_FATMAN_PRIMARY.attack, fallbackFiles: [...NEW_FATMAN_PRIMARY.run, ...NEW_FATMAN_PRIMARY.jump], frameRate: 11, repeat: 0 },
+  { name: 'breakdance-combo', targetFrames: 12, hasTransparentBg: true, generatedDir: 'attack', primaryFiles: NEW_FATMAN_PRIMARY.breakdanceCombo, fallbackFiles: NEW_FATMAN_PRIMARY.attack, frameRate: 11, repeat: 0 },
+  { name: 'crouch', targetFrames: 3, hasTransparentBg: true, generatedDir: 'crouch', primaryFiles: NEW_FATMAN_PRIMARY.crouch, fallbackFiles: [NEW_FATMAN_PRIMARY.idle[0], ...NEW_FATMAN_PRIMARY.run], frameRate: 6, repeat: -1 },
   { name: 'crawl', targetFrames: 4, hasTransparentBg: false, generatedDir: 'crawl', fallbackFiles: [...NEW_FATMAN_PRIMARY.run, ...NEW_FATMAN_PRIMARY.jump], frameRate: 8, repeat: -1 },
 ];
 
@@ -94,10 +108,51 @@ interface EnemyVariant {
   brightness: number;
 }
 
+interface EnemyCutSource {
+  name: 'runner' | 'spitter' | 'shield-guard' | 'mine-bug';
+  frameSize: number;
+  targetFrames: number;
+  fitScale: number;
+  framesDir: string;
+  skipFrames?: number[];
+}
+
 const ENEMY_VARIANTS: EnemyVariant[] = [
   { name: 'grunt', hueShift: 0, frameSize: 90, targetFrames: 17, fitScale: 0.72, brightness: 0.9 },
   { name: 'floater', hueShift: 180, frameSize: 77, targetFrames: 17, fitScale: 0.62, brightness: 1.1 },
   { name: 'boss', hueShift: 90, frameSize: 166, targetFrames: 17, fitScale: 0.95, brightness: 0.8 },
+];
+
+const ENEMY_CUT_SOURCES: EnemyCutSource[] = [
+  {
+    name: 'runner',
+    frameSize: 90,
+    targetFrames: 17,
+    fitScale: 0.9,
+    framesDir: path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-runner', 'aligned-frames'),
+    skipFrames: [8],
+  },
+  {
+    name: 'spitter',
+    frameSize: 90,
+    targetFrames: 17,
+    fitScale: 0.9,
+    framesDir: path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-spitter', 'aligned-frames'),
+  },
+  {
+    name: 'shield-guard',
+    frameSize: 100,
+    targetFrames: 17,
+    fitScale: 0.92,
+    framesDir: path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-shield-guard', 'aligned-frames'),
+  },
+  {
+    name: 'mine-bug',
+    frameSize: 64,
+    targetFrames: 17,
+    fitScale: 0.95,
+    framesDir: path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-mine-bug', 'aligned-frames'),
+  },
 ];
 
 async function removeBackground(input: Buffer): Promise<Buffer> {
@@ -161,7 +216,11 @@ async function removeBackground(input: Buffer): Promise<Buffer> {
     }
   }
 
-  // Flood fill from edges to only remove connected background regions
+  // Flood fill from edges to only remove connected background regions.
+  // Use a generous alpha cutoff so feather-zone pixels don't block the fill
+  // (critical for checkerboard backgrounds where feather pixels sit between
+  // alternating background colors).
+  const FILL_ALPHA_CUTOFF = 200;
   const alpha = new Uint8Array(width * height);
   for (let i = 0; i < alpha.length; i++) {
     alpha[i] = output[i * 4 + 3];
@@ -170,20 +229,18 @@ async function removeBackground(input: Buffer): Promise<Buffer> {
   const visited = new Uint8Array(width * height);
   const queue: number[] = [];
 
-  // Seed from edges
   for (let x = 0; x < width; x++) {
-    if (alpha[x] === 0) { queue.push(x); visited[x] = 1; }
+    if (alpha[x] < FILL_ALPHA_CUTOFF) { queue.push(x); visited[x] = 1; }
     const bottom = (height - 1) * width + x;
-    if (alpha[bottom] === 0) { queue.push(bottom); visited[bottom] = 1; }
+    if (alpha[bottom] < FILL_ALPHA_CUTOFF) { queue.push(bottom); visited[bottom] = 1; }
   }
   for (let y = 0; y < height; y++) {
     const left = y * width;
-    if (alpha[left] === 0) { queue.push(left); visited[left] = 1; }
+    if (alpha[left] < FILL_ALPHA_CUTOFF) { queue.push(left); visited[left] = 1; }
     const right = y * width + width - 1;
-    if (alpha[right] === 0) { queue.push(right); visited[right] = 1; }
+    if (alpha[right] < FILL_ALPHA_CUTOFF) { queue.push(right); visited[right] = 1; }
   }
 
-  // BFS flood fill - only pixels connected to edges stay transparent
   while (queue.length > 0) {
     const pos = queue.shift()!;
     const px = pos % width;
@@ -195,16 +252,16 @@ async function removeBackground(input: Buffer): Promise<Buffer> {
       if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
       const npos = ny * width + nx;
       if (visited[npos]) continue;
-      if (alpha[npos] === 0) {
+      if (alpha[npos] < FILL_ALPHA_CUTOFF) {
         visited[npos] = 1;
         queue.push(npos);
       }
     }
   }
 
-  // Restore alpha for interior transparent pixels (keep the character)
+  // Restore alpha for interior transparent pixels not connected to edges
   for (let i = 0; i < alpha.length; i++) {
-    if (alpha[i] === 0 && !visited[i]) {
+    if (alpha[i] < FILL_ALPHA_CUTOFF && !visited[i]) {
       output[i * 4 + 3] = 255;
     }
   }
@@ -253,21 +310,170 @@ async function normalizeToAnchoredFrame(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-async function processFrame(filePath: string, hasTransparentBg: boolean): Promise<Buffer> {
+async function ensureTransparentBg(filePath: string, hasTransparentBg: boolean): Promise<Buffer> {
   let buf: Buffer = Buffer.from(await fs.promises.readFile(filePath));
   if (!hasTransparentBg) {
+    // Flatten onto a magenta background first so removeBackground gets a
+    // consistent, character-distinct color to detect -- even for frames that
+    // already have a (possibly broken) alpha channel.
+    const meta = await sharp(buf).metadata();
+    buf = await sharp({
+      create: {
+        width: meta.width!,
+        height: meta.height!,
+        channels: 4,
+        background: { r: 255, g: 0, b: 255, alpha: 255 },
+      },
+    })
+      .composite([{ input: buf, blend: 'over' }])
+      .removeAlpha()
+      .png()
+      .toBuffer();
+
     buf = Buffer.from(await removeBackground(buf));
   }
+  return sharp(buf).ensureAlpha().png().toBuffer();
+}
+
+async function processFrame(filePath: string, hasTransparentBg: boolean): Promise<Buffer> {
+  const buf = await ensureTransparentBg(filePath, hasTransparentBg);
   return normalizeToAnchoredFrame(buf);
+}
+
+interface BBox { left: number; top: number; right: number; bottom: number; }
+
+async function findTrimBounds(buf: Buffer): Promise<BBox> {
+  const { width, height } = await sharp(buf).metadata() as { width: number; height: number };
+  const raw = await sharp(buf).ensureAlpha().raw().toBuffer();
+
+  const ALPHA_THRESHOLD = 40;
+  let minX = width, minY = height, maxX = 0, maxY = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const a = raw[(y * width + x) * 4 + 3];
+      if (a > ALPHA_THRESHOLD) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX) return { left: 0, top: 0, right: width, bottom: height };
+  return { left: minX, top: minY, right: maxX + 1, bottom: maxY + 1 };
+}
+
+async function processFramesBatch(
+  files: string[],
+  hasTransparentBg: boolean,
+): Promise<Buffer[]> {
+  if (files.length <= 1) {
+    const results: Buffer[] = [];
+    for (const f of files) results.push(await processFrame(f, hasTransparentBg));
+    return results;
+  }
+
+  const transparentBuffers: Buffer[] = [];
+  for (const f of files) {
+    transparentBuffers.push(await ensureTransparentBg(f, hasTransparentBg));
+  }
+
+  const allBounds: BBox[] = [];
+  for (const buf of transparentBuffers) {
+    allBounds.push(await findTrimBounds(buf));
+  }
+
+  // Filter out frames with broken/incomplete background removal.
+  // Sort bounds by area, take the tightest half, then use their union.
+  const firstMeta = await sharp(transparentBuffers[0]).metadata();
+  const imgW = firstMeta.width ?? 1024;
+  const imgH = firstMeta.height ?? 1024;
+
+  const boundsWithArea = allBounds.map((b) => ({
+    ...b,
+    area: (b.right - b.left) * (b.bottom - b.top),
+  }));
+  boundsWithArea.sort((a, b) => a.area - b.area);
+
+  const medianArea = boundsWithArea[Math.floor(boundsWithArea.length / 2)].area;
+  const maxAllowedArea = Math.min(medianArea * 2, imgW * imgH * 0.5);
+
+  const cleanBounds = boundsWithArea.filter((b) => b.area <= maxAllowedArea);
+  const refBounds = cleanBounds.length > 0 ? cleanBounds : boundsWithArea;
+
+  let unionLeft = Infinity, unionTop = Infinity, unionRight = 0, unionBottom = 0;
+  for (const bbox of refBounds) {
+    if (bbox.left < unionLeft) unionLeft = bbox.left;
+    if (bbox.top < unionTop) unionTop = bbox.top;
+    if (bbox.right > unionRight) unionRight = bbox.right;
+    if (bbox.bottom > unionBottom) unionBottom = bbox.bottom;
+  }
+
+  // Add padding around the union to catch slight overflows from non-reference frames
+  const PAD = 10;
+  unionLeft = Math.max(0, unionLeft - PAD);
+  unionTop = Math.max(0, unionTop - PAD);
+  unionRight = Math.min(imgW, unionRight + PAD);
+  unionBottom = Math.min(imgH, unionBottom + PAD);
+
+  const cropW = unionRight - unionLeft;
+  const cropH = unionBottom - unionTop;
+  if (cropW <= 0 || cropH <= 0) {
+    const results: Buffer[] = [];
+    for (const buf of transparentBuffers) results.push(await normalizeToAnchoredFrame(buf));
+    return results;
+  }
+
+  const maxW = FRAME_SIZE - 12;
+  const maxH = FRAME_SIZE - 8;
+  const scale = Math.min(1, maxW / cropW, maxH / cropH);
+  const scaledW = Math.round(cropW * scale);
+  const scaledH = Math.round(cropH * scale);
+  const placeLeft = Math.max(0, Math.round(ANCHOR_X - scaledW / 2));
+  const placeTop = Math.max(0, Math.round(ANCHOR_Y - scaledH));
+
+  console.log(
+    `    clean frames: ${cleanBounds.length}/${allBounds.length}, ` +
+    `crop: [${unionLeft},${unionTop}]->[${unionRight},${unionBottom}] ${cropW}x${cropH} ` +
+    `-> ${scaledW}x${scaledH}, scale=${scale.toFixed(3)}`
+  );
+
+  const results: Buffer[] = [];
+  for (const buf of transparentBuffers) {
+    const cropped = await sharp(buf)
+      .extract({ left: unionLeft, top: unionTop, width: cropW, height: cropH })
+      .resize(scaledW, scaledH, { fit: 'fill' })
+      .png()
+      .toBuffer();
+
+    const frame = await sharp({
+      create: {
+        width: FRAME_SIZE,
+        height: FRAME_SIZE,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([{ input: cropped, left: placeLeft, top: placeTop }])
+      .png()
+      .toBuffer();
+
+    results.push(frame);
+  }
+
+  return results;
 }
 
 const PHASE_ORDER: Record<string, string[]> = {
   attack: ['windup', 'strike', 'recovery'],
+  'breakdance-combo': ['windup', 'strike', 'recovery'],
   climb: ['enter', 'loop', 'exit'],
   crawl: ['start', 'loop', 'stop'],
   crouch: ['enter', 'hold', 'exit'],
+  'double-jump': ['takeoff', 'ascent', 'apex', 'fall', 'land'],
   idle: ['loop'],
   jump: ['takeoff', 'ascent', 'apex', 'fall', 'land'],
+  rush: ['start', 'loop', 'stop'],
   run: ['start', 'loop', 'stop'],
   walk: ['loop'],
   skid: ['enter', 'hold', 'exit'],
@@ -391,6 +597,61 @@ async function generateEnemyVariant(
   console.log(
     `  -> enemy-${variant.name}.png (${cycledFrames.length} frames from ${frames.length} source, hue+${variant.hueShift})`,
   );
+}
+
+async function generateEnemyFromCut(source: EnemyCutSource): Promise<void> {
+  const frameFiles = listGeneratedPngs(source.framesDir);
+  if (frameFiles.length === 0) {
+    throw new Error(`No cut frames found in ${path.relative(ROOT, source.framesDir)}`);
+  }
+
+  const skip = new Set(source.skipFrames ?? []);
+  const usableFiles = frameFiles.filter((file) => {
+    const m = path.basename(file).match(/frame_(\d+)\.png$/i);
+    const idx = m ? Number(m[1]) : -1;
+    return !skip.has(idx);
+  });
+
+  if (usableFiles.length === 0) {
+    throw new Error(`All frames skipped for enemy-${source.name}`);
+  }
+
+  const maxSpriteSize = Math.round(source.frameSize * source.fitScale);
+  const frames: Buffer[] = [];
+
+  for (const filePath of usableFiles) {
+    const trimmed = await sharp(filePath).ensureAlpha().trim().png().toBuffer();
+    const resized = await sharp(trimmed).resize(maxSpriteSize, maxSpriteSize, { fit: 'inside' }).png().toBuffer();
+    const centered = await sharp({
+      create: {
+        width: source.frameSize,
+        height: source.frameSize,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([{ input: resized, gravity: 'center' }])
+      .png()
+      .toBuffer();
+    frames.push(centered);
+  }
+
+  const cycled = cycleToLength(frames, source.targetFrames);
+  const outPath = path.join(OUT, `enemy-${source.name}.png`);
+  await buildSpriteSheet(cycled, outPath, source.frameSize);
+  console.log(`  -> enemy-${source.name}.png (${cycled.length} frames from ${frames.length} cleaned cut frames)`);
+}
+
+async function generateEnemyProjectileFromCut(): Promise<void> {
+  const source = path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-spit-proj', 'aligned-frames', 'frame_00.png');
+  if (!fs.existsSync(source)) return;
+  await sharp(source)
+    .ensureAlpha()
+    .trim()
+    .resize(48, 32, { fit: 'inside' })
+    .png()
+    .toFile(path.join(OUT, 'enemy-spit-proj.png'));
+  console.log('  -> enemy-spit-proj.png (cleaned from cut output)');
 }
 
 async function generateTileset(): Promise<void> {
@@ -544,14 +805,11 @@ async function main() {
     };
 
     console.log(`  ${action.name}: processing ${selectedFiles.length} frames (${sourceType})...`);
-    const frames: Buffer[] = [];
-    for (const file of selectedFiles) {
-      try {
-        const frame = await processFrame(file, action.hasTransparentBg);
-        frames.push(frame);
-      } catch (err) {
-        console.log(`    WARN: skipping ${path.basename(file)}: ${err}`);
-      }
+    let frames: Buffer[] = [];
+    try {
+      frames = await processFramesBatch(selectedFiles, action.hasTransparentBg);
+    } catch (err) {
+      console.log(`    WARN: batch failed for ${action.name}: ${err}`);
     }
 
     if (frames.length > 0) {
@@ -571,6 +829,16 @@ async function main() {
       }
     }
   }
+
+  console.log('\nGenerating staged enemy sheets...');
+  for (const source of ENEMY_CUT_SOURCES) {
+    try {
+      await generateEnemyFromCut(source);
+    } catch (err) {
+      console.log(`  WARN: enemy-${source.name}: ${err}`);
+    }
+  }
+  await generateEnemyProjectileFromCut();
 
   console.log('\nGenerating tileset...');
   await generateTileset();

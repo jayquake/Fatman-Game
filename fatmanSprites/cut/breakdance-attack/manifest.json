@@ -1,0 +1,236 @@
+{
+  "sourceFile": "fatmanSprites/jump/Fatman Character breakdance fighting attacks.webp",
+  "action": "breakdance-attack",
+  "width": 4096,
+  "height": 4096,
+  "frameCount": 16,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_00.png",
+      "bbox": {
+        "left": 103,
+        "top": 179,
+        "right": 883,
+        "bottom": 972
+      },
+      "size": {
+        "width": 797,
+        "height": 810
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_01.png",
+      "bbox": {
+        "left": 1061,
+        "top": 191,
+        "right": 2002,
+        "bottom": 973
+      },
+      "size": {
+        "width": 958,
+        "height": 799
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_02.png",
+      "bbox": {
+        "left": 2092,
+        "top": 217,
+        "right": 2934,
+        "bottom": 973
+      },
+      "size": {
+        "width": 859,
+        "height": 773
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_03.png",
+      "bbox": {
+        "left": 3117,
+        "top": 156,
+        "right": 3902,
+        "bottom": 974
+      },
+      "size": {
+        "width": 802,
+        "height": 835
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_04.png",
+      "bbox": {
+        "left": 110,
+        "top": 1227,
+        "right": 906,
+        "bottom": 1966
+      },
+      "size": {
+        "width": 813,
+        "height": 756
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_05.png",
+      "bbox": {
+        "left": 1108,
+        "top": 1318,
+        "right": 1935,
+        "bottom": 1964
+      },
+      "size": {
+        "width": 844,
+        "height": 663
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_06.png",
+      "bbox": {
+        "left": 2128,
+        "top": 1322,
+        "right": 2902,
+        "bottom": 1959
+      },
+      "size": {
+        "width": 791,
+        "height": 654
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_07.png",
+      "bbox": {
+        "left": 3060,
+        "top": 1145,
+        "right": 3983,
+        "bottom": 1948
+      },
+      "size": {
+        "width": 940,
+        "height": 820
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_08.png",
+      "bbox": {
+        "left": 158,
+        "top": 2135,
+        "right": 1017,
+        "bottom": 2977
+      },
+      "size": {
+        "width": 876,
+        "height": 859
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_09.png",
+      "bbox": {
+        "left": 1085,
+        "top": 2141,
+        "right": 1986,
+        "bottom": 2962
+      },
+      "size": {
+        "width": 918,
+        "height": 838
+      }
+    },
+    {
+      "index": 10,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_10.png",
+      "bbox": {
+        "left": 2253,
+        "top": 2147,
+        "right": 2875,
+        "bottom": 2971
+      },
+      "size": {
+        "width": 639,
+        "height": 841
+      }
+    },
+    {
+      "index": 11,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_11.png",
+      "bbox": {
+        "left": 3102,
+        "top": 2166,
+        "right": 3899,
+        "bottom": 2959
+      },
+      "size": {
+        "width": 814,
+        "height": 810
+      }
+    },
+    {
+      "index": 12,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_12.png",
+      "bbox": {
+        "left": 146,
+        "top": 3137,
+        "right": 874,
+        "bottom": 3923
+      },
+      "size": {
+        "width": 745,
+        "height": 803
+      }
+    },
+    {
+      "index": 13,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_13.png",
+      "bbox": {
+        "left": 1175,
+        "top": 3114,
+        "right": 1953,
+        "bottom": 3925
+      },
+      "size": {
+        "width": 795,
+        "height": 828
+      }
+    },
+    {
+      "index": 14,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_14.png",
+      "bbox": {
+        "left": 2179,
+        "top": 3126,
+        "right": 2946,
+        "bottom": 3925
+      },
+      "size": {
+        "width": 784,
+        "height": 816
+      }
+    },
+    {
+      "index": 15,
+      "file": "fatmanSprites/cut/breakdance-attack/frames/frame_15.png",
+      "bbox": {
+        "left": 3092,
+        "top": 3133,
+        "right": 3859,
+        "bottom": 3916
+      },
+      "size": {
+        "width": 784,
+        "height": 800
+      }
+    }
+  ]
+}

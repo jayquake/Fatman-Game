@@ -1,0 +1,180 @@
+{
+  "sourceFile": "fatmanSprites/jump/Breakdance Combo.webp",
+  "action": "breakdance-combo",
+  "width": 4096,
+  "height": 2748,
+  "frameCount": 12,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_00.png",
+      "bbox": {
+        "left": 112,
+        "top": 73,
+        "right": 803,
+        "bottom": 921
+      },
+      "size": {
+        "width": 708,
+        "height": 865
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_01.png",
+      "bbox": {
+        "left": 1052,
+        "top": 73,
+        "right": 1777,
+        "bottom": 920
+      },
+      "size": {
+        "width": 742,
+        "height": 864
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_02.png",
+      "bbox": {
+        "left": 1978,
+        "top": 80,
+        "right": 2886,
+        "bottom": 924
+      },
+      "size": {
+        "width": 925,
+        "height": 861
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_03.png",
+      "bbox": {
+        "left": 3013,
+        "top": 84,
+        "right": 3999,
+        "bottom": 917
+      },
+      "size": {
+        "width": 1003,
+        "height": 850
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_04.png",
+      "bbox": {
+        "left": 89,
+        "top": 1181,
+        "right": 946,
+        "bottom": 1802
+      },
+      "size": {
+        "width": 874,
+        "height": 638
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_05.png",
+      "bbox": {
+        "left": 1107,
+        "top": 982,
+        "right": 2023,
+        "bottom": 1781
+      },
+      "size": {
+        "width": 933,
+        "height": 816
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_06.png",
+      "bbox": {
+        "left": 2257,
+        "top": 1013,
+        "right": 2827,
+        "bottom": 1779
+      },
+      "size": {
+        "width": 587,
+        "height": 783
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_07.png",
+      "bbox": {
+        "left": 3136,
+        "top": 980,
+        "right": 3941,
+        "bottom": 1784
+      },
+      "size": {
+        "width": 822,
+        "height": 821
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_08.png",
+      "bbox": {
+        "left": 225,
+        "top": 1886,
+        "right": 1055,
+        "bottom": 2655
+      },
+      "size": {
+        "width": 847,
+        "height": 786
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_09.png",
+      "bbox": {
+        "left": 1156,
+        "top": 1909,
+        "right": 1978,
+        "bottom": 2636
+      },
+      "size": {
+        "width": 839,
+        "height": 744
+      }
+    },
+    {
+      "index": 10,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_10.png",
+      "bbox": {
+        "left": 2175,
+        "top": 1844,
+        "right": 2940,
+        "bottom": 2652
+      },
+      "size": {
+        "width": 782,
+        "height": 825
+      }
+    },
+    {
+      "index": 11,
+      "file": "fatmanSprites/cut/breakdance-combo/frames/frame_11.png",
+      "bbox": {
+        "left": 3106,
+        "top": 1849,
+        "right": 3809,
+        "bottom": 2654
+      },
+      "size": {
+        "width": 720,
+        "height": 822
+      }
+    }
+  ]
+}

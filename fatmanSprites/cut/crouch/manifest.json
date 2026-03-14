@@ -1,0 +1,54 @@
+{
+  "sourceFile": "fatmanSprites/jump/Fatman Crouch.webp",
+  "action": "crouch",
+  "width": 4096,
+  "height": 2748,
+  "frameCount": 3,
+  "alphaThreshold": 28,
+  "minAreaRatio": 0.0025,
+  "padding": 10,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/crouch/frames/frame_00.png",
+      "bbox": {
+        "left": 313,
+        "top": 910,
+        "right": 1216,
+        "bottom": 1969
+      },
+      "size": {
+        "width": 924,
+        "height": 1080
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/crouch/frames/frame_01.png",
+      "bbox": {
+        "left": 1595,
+        "top": 1096,
+        "right": 2477,
+        "bottom": 1955
+      },
+      "size": {
+        "width": 903,
+        "height": 880
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/crouch/frames/frame_02.png",
+      "bbox": {
+        "left": 2849,
+        "top": 809,
+        "right": 3801,
+        "bottom": 1966
+      },
+      "size": {
+        "width": 973,
+        "height": 1178
+      }
+    }
+  ]
+}

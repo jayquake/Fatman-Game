@@ -1,0 +1,124 @@
+{
+  "sourceFile": "fatmanSprites/jump/Fatman Character Jump Arc.webp",
+  "action": "jump",
+  "width": 4096,
+  "height": 2025,
+  "frameCount": 8,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/jump/frames/frame_00.png",
+      "bbox": {
+        "left": 188,
+        "top": 210,
+        "right": 841,
+        "bottom": 908
+      },
+      "size": {
+        "width": 670,
+        "height": 715
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/jump/frames/frame_01.png",
+      "bbox": {
+        "left": 1121,
+        "top": 327,
+        "right": 1853,
+        "bottom": 917
+      },
+      "size": {
+        "width": 749,
+        "height": 607
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/jump/frames/frame_02.png",
+      "bbox": {
+        "left": 2173,
+        "top": 81,
+        "right": 2930,
+        "bottom": 931
+      },
+      "size": {
+        "width": 774,
+        "height": 867
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/jump/frames/frame_03.png",
+      "bbox": {
+        "left": 3177,
+        "top": 80,
+        "right": 3889,
+        "bottom": 842
+      },
+      "size": {
+        "width": 729,
+        "height": 779
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/jump/frames/frame_04.png",
+      "bbox": {
+        "left": 174,
+        "top": 1109,
+        "right": 833,
+        "bottom": 1892
+      },
+      "size": {
+        "width": 676,
+        "height": 800
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/jump/frames/frame_05.png",
+      "bbox": {
+        "left": 1189,
+        "top": 1057,
+        "right": 1853,
+        "bottom": 1849
+      },
+      "size": {
+        "width": 681,
+        "height": 809
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/jump/frames/frame_06.png",
+      "bbox": {
+        "left": 2135,
+        "top": 1139,
+        "right": 2909,
+        "bottom": 1898
+      },
+      "size": {
+        "width": 791,
+        "height": 776
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/jump/frames/frame_07.png",
+      "bbox": {
+        "left": 3156,
+        "top": 1207,
+        "right": 3932,
+        "bottom": 1884
+      },
+      "size": {
+        "width": 793,
+        "height": 694
+      }
+    }
+  ]
+}

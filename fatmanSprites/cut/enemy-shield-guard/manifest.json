@@ -1,0 +1,152 @@
+{
+  "sourceFile": "stage/enemies/Fatman Quilted Metroplis Stage _enemy-shield-guard.png_01/Fatman Quilted Metroplis Stage _enemy-shield-guard.png_0001.png",
+  "action": "enemy-shield-guard",
+  "width": 4096,
+  "height": 512,
+  "frameCount": 10,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_00.png",
+      "bbox": {
+        "left": 26,
+        "top": 64,
+        "right": 430,
+        "bottom": 488
+      },
+      "size": {
+        "width": 421,
+        "height": 441
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_01.png",
+      "bbox": {
+        "left": 435,
+        "top": 66,
+        "right": 837,
+        "bottom": 488
+      },
+      "size": {
+        "width": 419,
+        "height": 439
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_02.png",
+      "bbox": {
+        "left": 844,
+        "top": 65,
+        "right": 1246,
+        "bottom": 488
+      },
+      "size": {
+        "width": 419,
+        "height": 440
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_03.png",
+      "bbox": {
+        "left": 1244,
+        "top": 64,
+        "right": 1646,
+        "bottom": 488
+      },
+      "size": {
+        "width": 419,
+        "height": 441
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_04.png",
+      "bbox": {
+        "left": 1649,
+        "top": 64,
+        "right": 2050,
+        "bottom": 487
+      },
+      "size": {
+        "width": 418,
+        "height": 440
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_05.png",
+      "bbox": {
+        "left": 2049,
+        "top": 63,
+        "right": 2448,
+        "bottom": 487
+      },
+      "size": {
+        "width": 416,
+        "height": 441
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_06.png",
+      "bbox": {
+        "left": 2445,
+        "top": 64,
+        "right": 2844,
+        "bottom": 487
+      },
+      "size": {
+        "width": 416,
+        "height": 440
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_07.png",
+      "bbox": {
+        "left": 2842,
+        "top": 63,
+        "right": 3241,
+        "bottom": 486
+      },
+      "size": {
+        "width": 416,
+        "height": 440
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_08.png",
+      "bbox": {
+        "left": 3248,
+        "top": 63,
+        "right": 3646,
+        "bottom": 486
+      },
+      "size": {
+        "width": 415,
+        "height": 440
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/enemy-shield-guard/frames/frame_09.png",
+      "bbox": {
+        "left": 3645,
+        "top": 61,
+        "right": 4043,
+        "bottom": 485
+      },
+      "size": {
+        "width": 415,
+        "height": 441
+      }
+    }
+  ]
+}

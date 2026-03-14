@@ -1,0 +1,26 @@
+{
+  "sourceFile": "stage/enemies/Fatman Quilted Metroplis Stage _enemy-spit-proj.png_01/Fatman Quilted Metroplis Stage _enemy-spit-proj.png_0001.png",
+  "action": "enemy-spit-proj",
+  "width": 4096,
+  "height": 512,
+  "frameCount": 1,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/enemy-spit-proj/frames/frame_00.png",
+      "bbox": {
+        "left": 1398,
+        "top": 61,
+        "right": 2305,
+        "bottom": 455
+      },
+      "size": {
+        "width": 924,
+        "height": 411
+      }
+    }
+  ]
+}

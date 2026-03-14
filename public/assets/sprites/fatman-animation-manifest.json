@@ -12,24 +12,40 @@
     {
       "name": "idle",
       "sheet": "fatman-idle.png",
-      "targetFrames": 12,
-      "frameRate": 10,
+      "targetFrames": 8,
+      "frameRate": 8,
       "repeat": -1,
       "source": "fatman"
     },
     {
       "name": "run",
       "sheet": "fatman-run.png",
-      "targetFrames": 8,
+      "targetFrames": 9,
       "frameRate": 12,
+      "repeat": -1,
+      "source": "fatman"
+    },
+    {
+      "name": "rush",
+      "sheet": "fatman-rush.png",
+      "targetFrames": 10,
+      "frameRate": 14,
       "repeat": -1,
       "source": "fatman"
     },
     {
       "name": "jump",
       "sheet": "fatman-jump.png",
-      "targetFrames": 5,
-      "frameRate": 8,
+      "targetFrames": 8,
+      "frameRate": 10,
+      "repeat": 0,
+      "source": "fatman"
+    },
+    {
+      "name": "double-jump",
+      "sheet": "fatman-double-jump.png",
+      "targetFrames": 8,
+      "frameRate": 10,
       "repeat": 0,
       "source": "fatman"
     },
@@ -47,7 +63,7 @@
       "targetFrames": 3,
       "frameRate": 8,
       "repeat": 0,
-      "source": "fallback"
+      "source": "fatman"
     },
     {
       "name": "climb",
@@ -63,7 +79,15 @@
       "targetFrames": 5,
       "frameRate": 11,
       "repeat": 0,
-      "source": "generated"
+      "source": "fatman"
+    },
+    {
+      "name": "breakdance-combo",
+      "sheet": "fatman-breakdance-combo.png",
+      "targetFrames": 12,
+      "frameRate": 11,
+      "repeat": 0,
+      "source": "fatman"
     },
     {
       "name": "crouch",
@@ -71,7 +95,7 @@
       "targetFrames": 3,
       "frameRate": 6,
       "repeat": -1,
-      "source": "generated"
+      "source": "fatman"
     },
     {
       "name": "crawl",
@@ -86,47 +110,88 @@
     "idle": {
       "source": "fatman",
       "files": [
-        "fatmanSprites\\idle\\Fatman_idle 1\\3_01\\Fatman_idle 1\\3_0001.png",
-        "fatmanSprites\\idle\\Fatman_idle 2\\3_01\\Fatman_idle 2\\3_0001.png",
-        "fatmanSprites\\idle\\Fatman_idle 3\\3_01\\Fatman_idle 3\\3_0001.png"
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_05.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_06.png",
+        "fatmanSprites\\cut\\idle\\aligned-frames\\frame_07.png"
       ]
     },
     "run": {
       "source": "fatman",
       "files": [
-        "fatmanSprites\\run\\Fatman_Run 1\\5_01\\Fatman_Run 1\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 2\\5_01\\Fatman_Run 2\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 3\\5_01\\Fatman_Run 3\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 4\\5_01\\Fatman_Run 4\\5_0001.png"
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_05.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_06.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_07.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_08.png"
+      ]
+    },
+    "rush": {
+      "source": "fatman",
+      "files": [
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_05.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_06.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_07.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_08.png",
+        "fatmanSprites\\cut\\rush-jump\\aligned-frames\\frame_09.png"
       ]
     },
     "jump": {
       "source": "fatman",
       "files": [
-        "fatmanSprites\\jump\\Fatman_Jump 1\\5_01\\Fatman_Jump 1\\5_0001.png",
-        "fatmanSprites\\jump\\Fatman_Jump 2\\5_01\\Fatman_Jump 2\\5_0001.png",
-        "fatmanSprites\\jump\\Fatman_Jump 3\\5_01\\Fatman_Jump 3\\5_0001.png",
-        "fatmanSprites\\jump\\Fatman_Jump 4\\5_01\\Fatman_Jump 4\\5_0001.png",
-        "fatmanSprites\\jump\\Fatman_Jump 5\\5_01\\Fatman_Jump 5\\5_0001.png"
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_05.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_06.png",
+        "fatmanSprites\\cut\\jump\\aligned-frames\\frame_07.png"
+      ]
+    },
+    "double-jump": {
+      "source": "fatman",
+      "files": [
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_05.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_06.png",
+        "fatmanSprites\\cut\\double-jump\\aligned-frames\\frame_07.png"
       ]
     },
     "walk": {
       "source": "fallback",
       "files": [
-        "fatmanSprites\\run\\Fatman_Run 1\\5_01\\Fatman_Run 1\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 2\\5_01\\Fatman_Run 2\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 3\\5_01\\Fatman_Run 3\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 4\\5_01\\Fatman_Run 4\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 1\\5_01\\Fatman_Run 1\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 2\\5_01\\Fatman_Run 2\\5_0001.png"
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\run\\aligned-frames\\frame_05.png"
       ]
     },
     "skid": {
-      "source": "fallback",
+      "source": "fatman",
       "files": [
-        "fatmanSprites\\run\\Fatman_Run 1\\5_01\\Fatman_Run 1\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 2\\5_01\\Fatman_Run 2\\5_0001.png",
-        "fatmanSprites\\run\\Fatman_Run 3\\5_01\\Fatman_Run 3\\5_0001.png"
+        "fatmanSprites\\cut\\skid\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\skid\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\skid\\aligned-frames\\frame_02.png"
       ]
     },
     "climb": {
@@ -139,21 +204,38 @@
       ]
     },
     "attack": {
-      "source": "generated",
+      "source": "fatman",
       "files": [
-        "generatedSprites\\attack\\attack_windup_01.png",
-        "generatedSprites\\attack\\attack_strike_01.png",
-        "generatedSprites\\attack\\attack_recovery_01.png",
-        "generatedSprites\\attack\\attack_windup_01.png",
-        "generatedSprites\\attack\\attack_strike_01.png"
+        "fatmanSprites\\cut\\attack\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\attack\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\attack\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\attack\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\attack\\aligned-frames\\frame_04.png"
+      ]
+    },
+    "breakdance-combo": {
+      "source": "fatman",
+      "files": [
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_02.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_03.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_04.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_05.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_06.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_07.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_08.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_09.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_10.png",
+        "fatmanSprites\\cut\\breakdance-combo\\aligned-frames\\frame_11.png"
       ]
     },
     "crouch": {
-      "source": "generated",
+      "source": "fatman",
       "files": [
-        "generatedSprites\\crouch\\crouch_enter_01.png",
-        "generatedSprites\\crouch\\crouch_hold_01.png",
-        "generatedSprites\\crouch\\crouch_exit_01.png"
+        "fatmanSprites\\cut\\crouch\\aligned-frames\\frame_00.png",
+        "fatmanSprites\\cut\\crouch\\aligned-frames\\frame_01.png",
+        "fatmanSprites\\cut\\crouch\\aligned-frames\\frame_02.png"
       ]
     },
     "crawl": {

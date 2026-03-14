@@ -1,0 +1,152 @@
+{
+  "sourceFile": "stage/enemies/Fatman Quilted Metroplis Stage _enemy-runner.png_01/Fatman Quilted Metroplis Stage _enemy-runner.png_0001.png",
+  "action": "enemy-runner",
+  "width": 4096,
+  "height": 512,
+  "frameCount": 10,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_00.png",
+      "bbox": {
+        "left": 27,
+        "top": 74,
+        "right": 389,
+        "bottom": 439
+      },
+      "size": {
+        "width": 379,
+        "height": 382
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_01.png",
+      "bbox": {
+        "left": 413,
+        "top": 73,
+        "right": 770,
+        "bottom": 439
+      },
+      "size": {
+        "width": 374,
+        "height": 383
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_02.png",
+      "bbox": {
+        "left": 801,
+        "top": 73,
+        "right": 1161,
+        "bottom": 438
+      },
+      "size": {
+        "width": 377,
+        "height": 382
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_03.png",
+      "bbox": {
+        "left": 1202,
+        "top": 72,
+        "right": 1560,
+        "bottom": 439
+      },
+      "size": {
+        "width": 375,
+        "height": 384
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_04.png",
+      "bbox": {
+        "left": 1628,
+        "top": 72,
+        "right": 1989,
+        "bottom": 438
+      },
+      "size": {
+        "width": 378,
+        "height": 383
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_05.png",
+      "bbox": {
+        "left": 2030,
+        "top": 72,
+        "right": 2392,
+        "bottom": 437
+      },
+      "size": {
+        "width": 379,
+        "height": 382
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_06.png",
+      "bbox": {
+        "left": 2427,
+        "top": 73,
+        "right": 2776,
+        "bottom": 440
+      },
+      "size": {
+        "width": 366,
+        "height": 384
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_07.png",
+      "bbox": {
+        "left": 2778,
+        "top": 73,
+        "right": 3096,
+        "bottom": 438
+      },
+      "size": {
+        "width": 335,
+        "height": 382
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_08.png",
+      "bbox": {
+        "left": 3069,
+        "top": 72,
+        "right": 3703,
+        "bottom": 435
+      },
+      "size": {
+        "width": 651,
+        "height": 380
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/enemy-runner/frames/frame_09.png",
+      "bbox": {
+        "left": 3715,
+        "top": 72,
+        "right": 4052,
+        "bottom": 439
+      },
+      "size": {
+        "width": 354,
+        "height": 384
+      }
+    }
+  ]
+}

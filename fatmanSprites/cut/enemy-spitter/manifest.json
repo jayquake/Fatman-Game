@@ -1,0 +1,180 @@
+{
+  "sourceFile": "stage/enemies/Fatman Quilted Metroplis Stage _enemy-spitter.png_01/Fatman Quilted Metroplis Stage _enemy-spitter.png_0001.png",
+  "action": "enemy-spitter",
+  "width": 4096,
+  "height": 512,
+  "frameCount": 12,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_00.png",
+      "bbox": {
+        "left": 79,
+        "top": 66,
+        "right": 411,
+        "bottom": 443
+      },
+      "size": {
+        "width": 349,
+        "height": 394
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_01.png",
+      "bbox": {
+        "left": 441,
+        "top": 66,
+        "right": 773,
+        "bottom": 444
+      },
+      "size": {
+        "width": 349,
+        "height": 395
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_02.png",
+      "bbox": {
+        "left": 798,
+        "top": 69,
+        "right": 1124,
+        "bottom": 445
+      },
+      "size": {
+        "width": 343,
+        "height": 393
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_03.png",
+      "bbox": {
+        "left": 1146,
+        "top": 72,
+        "right": 1469,
+        "bottom": 444
+      },
+      "size": {
+        "width": 340,
+        "height": 389
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_04.png",
+      "bbox": {
+        "left": 1494,
+        "top": 71,
+        "right": 1831,
+        "bottom": 442
+      },
+      "size": {
+        "width": 354,
+        "height": 388
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_05.png",
+      "bbox": {
+        "left": 1840,
+        "top": 72,
+        "right": 2160,
+        "bottom": 444
+      },
+      "size": {
+        "width": 337,
+        "height": 389
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_06.png",
+      "bbox": {
+        "left": 2185,
+        "top": 77,
+        "right": 2489,
+        "bottom": 443
+      },
+      "size": {
+        "width": 321,
+        "height": 383
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_07.png",
+      "bbox": {
+        "left": 2496,
+        "top": 73,
+        "right": 2791,
+        "bottom": 443
+      },
+      "size": {
+        "width": 312,
+        "height": 387
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_08.png",
+      "bbox": {
+        "left": 2799,
+        "top": 78,
+        "right": 3099,
+        "bottom": 444
+      },
+      "size": {
+        "width": 317,
+        "height": 383
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_09.png",
+      "bbox": {
+        "left": 3116,
+        "top": 75,
+        "right": 3412,
+        "bottom": 441
+      },
+      "size": {
+        "width": 313,
+        "height": 383
+      }
+    },
+    {
+      "index": 10,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_10.png",
+      "bbox": {
+        "left": 3423,
+        "top": 75,
+        "right": 3722,
+        "bottom": 440
+      },
+      "size": {
+        "width": 316,
+        "height": 382
+      }
+    },
+    {
+      "index": 11,
+      "file": "fatmanSprites/cut/enemy-spitter/frames/frame_11.png",
+      "bbox": {
+        "left": 3739,
+        "top": 72,
+        "right": 4042,
+        "bottom": 440
+      },
+      "size": {
+        "width": 320,
+        "height": 385
+      }
+    }
+  ]
+}

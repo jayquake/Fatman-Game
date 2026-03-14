@@ -47,492 +47,326 @@ size, consistent costume details, feet contact line stable for animation,
 game-ready clean silhouette.
 ```
 
-## Idle (8-frame breathing loop)
+## Idle (8-frame breathing loop, full sheet)
 
-### idle_loop_01
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 8 idle frames
+- Final sheet size: `1024x512` (4 columns x 2 rows of `256x256` cells)
+- Order: Frame 1-4 top row, Frame 5-8 bottom row
+- Padding and spacing: `0`
+
+### idle_sheet_08_loop
 ```text
-Create FRAME for IDLE phase: loop frame 1 of 8.
-Pose: neutral standing rest — feet planted shoulder-width, weight even, fists
-at sides slightly raised, torso upright, belly at neutral volume. Cape hangs
-straight down with a gentle drape. Brows slightly furrowed, mouth set in a
-grumpy resting frown. Breathing cycle START position.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 8-frame IDLE breathing LOOP sprite sheet as a 4x2 grid.
+Output exactly 1024x512 with eight 256x256 cells. Strict order: Frame 1-4 top
+row, Frame 5-8 bottom row. No padding, no spacing, no scale drift between cells.
+
+Shared constraints: facing right, full body visible, centered consistently, pure
+flat #00FF00 background, 1930s rubber hose + Cuphead-inspired thick ink outlines,
+subtle watercolor shading on character only, clean game silhouette.
+
+Frame map:
+1 neutral rest; 2 inhale start; 3 peak inhale; 4 exhale start; 5 mid exhale with
+belly overshoot; 6 deepest exhale (heaviest beat); 7 recovery inhale; 8 near-neutral
+return. Frame 8 must transition seamlessly back to Frame 1.
 ```
 
-### idle_loop_02
+## Run (start + 6-frame loop + stop, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 8 run frames
+- Final sheet size: `1024x512` (4 columns x 2 rows of `256x256` cells)
+- Order: Frame 1-4 top row, Frame 5-8 bottom row
+- Padding and spacing: `0`
+
+### run_sheet_08_nonloop
 ```text
-Create FRAME for IDLE phase: loop frame 2 of 8.
-Pose: inhale begins — chest expanding slightly, shoulders rising a fraction,
-belly pulling inward just a touch. Cape shifts the tiniest amount from the
-chest expansion. Same grumpy frown, brows unchanged. Very subtle movement
-from frame 1 — only the torso reads differently.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 8-frame RUN sprite sheet (non-loop sequence: start + 6-cycle + stop)
+as a 4x2 grid. Output exactly 1024x512 with eight 256x256 cells.
+Strict order: start, loop_01, loop_02, loop_03, loop_04, loop_05, loop_06, stop.
+
+Shared constraints: facing right, full body visible, centered consistently, same
+proportions in every cell, pure flat #00FF00 background, clear silhouette, no
+camera shift.
+
+Frame map:
+1 run start lean-in; 2 right-foot contact; 3 right passing; 4 right push-off;
+5 left-foot contact (mirror); 6 left passing (mirror); 7 left push-off (mirror);
+8 skid/brake stop that can transition into idle or direction-change follow-up.
+Keep cape, belly, and belt with delayed follow-through each stride.
 ```
 
-### idle_loop_03
+## Jump (non-loop, 8-frame keyframe map)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 8 jump frames
+- Final sheet size: `1024x512` (4 columns x 2 rows of `256x256` cells)
+- Facing right, full body visible, centered consistently in each cell
+- Background: pure flat `#00FF00` everywhere (no checkerboard, no shadows)
+- Keep each frame at consistent character scale and anchor line
+- Order: Frame 1-4 top row, Frame 5-8 bottom row
+- Padding and spacing: `0` (touching grid cells, no extra margins)
+
+Use this with the global blocks above:
+- Character Identity (exact model consistency)
+- Reference Instruction
+- Negative Prompt
+- Global Consistency Suffix
+
+### jump_sheet_08_nonloop
 ```text
-Create FRAME for IDLE phase: loop frame 3 of 8.
-Pose: peak inhale — chest at fullest expansion, shoulders at highest point
-(subtle), belly pulled in slightly. Cape lifts a hair from the chest rise.
-Brows lift just barely — a flicker of alertness, scanning. Fists tighten
-slightly.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 8-frame JUMP sprite sheet (non-loop), laid out as a 4x2 grid.
+Output must be exactly 1024x512 total, with eight 256x256 cells.
+Order must be strict: Frame 1-4 on top row (left to right), Frame 5-8 on bottom
+row (left to right). No padding, no spacing, no scaling differences between cells.
+
+Shared constraints for all 8 cells:
+- Facing right, full body visible, centered consistently in each 256x256 cell
+- Same character proportions/costume/details in all frames
+- 1930s rubber hose, Cuphead-inspired thick ink outlines, subtle watercolor
+  shading ON CHARACTER ONLY
+- Background in every pixel not part of character must be pure flat #00FF00
+- Clear silhouette in every frame
+
+Motion arc goal:
+Anticipation -> Launch -> Rise -> Apex -> Start Drop -> Fall-entry (handoff to
+fall loop with invisible transition).
+
+Frame map (must match cell order):
+Frame 1 (top-left): anticipation set -- feet planted, slight crouch (~90% torso
+height), shoulders forward, belly starts compressing upward, cape slightly bunched,
+determined bracing expression.
+
+Frame 2: deep squash (max load) -- lowest crouch, deepest knees, torso compressed
+to ~70%, belly pushed up hard, head slightly down, brows clenched, cape compressed.
+
+Frame 3: launch explosion (max stretch) -- legs extend hard, body stretches to
+~120%, arms piston-drive, fists clenched, head lags slightly behind torso, cape
+snaps outward from force.
+
+Frame 4: airborne rise -- feet clearly off ground, legs trail then begin tuck,
+torso angled upward, cape snaps down then begins trailing, belly one-beat lag.
+
+Frame 5 (bottom-left): mid-rise heavy lift -- upward speed slows, legs tucked
+modestly (not floaty), belly/quilted suit delayed wobble, arms stabilize.
+
+Frame 6: apex brief hang -- very short controlled hang, slight stretch, eyes
+forward, jaw tight, cape and belt reach peak lag.
+
+Frame 7: start drop / brace -- body tips slightly downward, legs extend preparing
+for fall, arms lower into brace, belly drops ahead of legs, cape lifts from drag.
+
+Frame 8 (bottom-right): fall-entry handoff -- clear downward intent, torso angled
+down, legs more extended, arms set, cape slightly lifted; this frame must transition
+cleanly into Fall Frame 1.
 ```
 
-### idle_loop_04
+## Walk (6-frame loop, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 6 walk frames
+- Final sheet size: `768x512` (3 columns x 2 rows of `256x256` cells)
+- Order: Frame 1-3 top row, Frame 4-6 bottom row
+- Padding and spacing: `0`
+
+### walk_sheet_06_loop
 ```text
-Create FRAME for IDLE phase: loop frame 4 of 8.
-Pose: exhale begins — shoulders dropping, chest deflating, belly starting to
-push outward (rubber-hose belly lead). Cape settles back down. Expression
-returns to grumpy resting frown. Fists relax slightly. Transition from peak
-inhale back toward neutral.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 6-frame WALK LOOP sprite sheet as a 3x2 grid.
+Output exactly 768x512 with six 256x256 cells. Strict order: Frame 1-3 top row,
+Frame 4-6 bottom row. No padding, no spacing, no scale drift.
+
+Frame map:
+1 right heavy contact; 2 right passing; 3 right push-off;
+4 left heavy contact (mirror); 5 left passing (mirror); 6 left push-off (mirror).
+Loop requirement: Frame 6 must transition seamlessly back to Frame 1.
+Keep motion heavy and deliberate, with subtle cape and belly lag.
 ```
 
-### idle_loop_05
+## Skid (non-loop, 3 phases, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 3 skid frames
+- Final sheet size: `768x256` (3 columns x 1 row of `256x256` cells)
+- Order: enter, hold, exit
+- Padding and spacing: `0`
+
+### skid_sheet_03_nonloop
 ```text
-Create FRAME for IDLE phase: loop frame 5 of 8.
-Pose: mid exhale — torso compressing slightly past neutral, belly at its
-fullest outward push (rubber-hose overshoot), shoulders dropped low. Cape
-sways faintly to one side from the exhale motion. Grumpy frown deepens
-slightly — almost a sigh.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 3-frame SKID non-loop sprite sheet as a 3x1 grid.
+Output exactly 768x256 with three 256x256 cells in left-to-right order:
+1 enter, 2 hold, 3 exit.
+
+Pose beats: braking initiation -> peak skid pressure -> controlled recovery.
+Read as friction and deceleration (not jumping). Keep belly and cape inertia
+overshoot readable, and make frame 3 compatible with idle/run follow-up.
 ```
 
-### idle_loop_06
+## Climb (4-frame cycle: enter + 2-loop + exit, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 4 climb frames
+- Final sheet size: `1024x256` (4 columns x 1 row of `256x256` cells)
+- Order: enter, loop_01, loop_02, exit
+- Padding and spacing: `0`
+
+### climb_sheet_04_cycle
 ```text
-Create FRAME for IDLE phase: loop frame 6 of 8.
-Pose: deepest exhale — maximum torso compression, belly at peak outward
-bulge, shoulders at lowest droop. Cape drifts gently. Heavy, tired expression
-— brow sags, mouth turns down further. The "weight of the world" beat.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 4-frame CLIMB cycle sprite sheet as a 4x1 grid.
+Output exactly 1024x256 with four 256x256 cells in strict order:
+1 enter, 2 loop_01, 3 loop_02, 4 exit.
+
+Pose beats: first ladder grab -> upward pull -> mirrored upward pull -> step-off.
+Keep centerline/scale stable to prevent climb jitter, maintain readable side profile,
+and preserve subtle belly/cape follow-through. Frame 4 should hand off cleanly to
+idle/walk.
 ```
 
-### idle_loop_07
+## Attack (5-frame chain, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 5 attack frames
+- Final sheet size: `1280x256` (5 columns x 1 row of `256x256` cells)
+- Order: windup, strike_01, strike_02, recovery_01, recovery_02
+- Padding and spacing: `0`
+
+### attack_sheet_05_nonloop
 ```text
-Create FRAME for IDLE phase: loop frame 7 of 8.
-Pose: recovery inhale — torso beginning to rise again, belly retracting from
-peak bulge back toward neutral, shoulders lifting. Cape settles back to center.
-Expression firms up — brows re-furrow with renewed determination. Fists
-re-clench slightly.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 5-frame ATTACK non-loop sprite sheet as a 5x1 grid.
+Output exactly 1280x256 with five 256x256 cells in strict order:
+1 windup, 2 strike_01, 3 strike_02 (impact peak), 4 recovery_01, 5 recovery_02.
+
+Pose beats: clear anticipation coil -> explosive release -> strongest impact ->
+recoil -> controlled settle.
+Prioritize readability at small scale, clean impact silhouette on frame 3, and
+frame 5 compatibility with idle/walk/run transitions.
 ```
 
-### idle_loop_08
+## Boomerang Throw (5-frame chain, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 5 throw frames
+- Final sheet size: `1280x256` (5 columns x 1 row of `256x256` cells)
+- Order: windup, release_01, release_02, followthrough, recover
+- Padding and spacing: `0`
+
+### boomerang_throw_sheet_05_nonloop
 ```text
-Create FRAME for IDLE phase: loop frame 8 of 8.
-Pose: near-neutral return — almost identical to frame 1, torso nearly upright,
-belly near neutral, shoulders level. Cape at rest drape. Grumpy resting frown
-restored. This frame must transition seamlessly back into frame 1 for a clean
-breathing loop.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 5-frame BOOMERANG THROW non-loop sprite sheet as a 5x1 grid.
+Output exactly 1280x256 with five 256x256 cells in strict order:
+1 windup, 2 release_01, 3 release_02, 4 followthrough, 5 recover.
+
+Shared constraints:
+- Facing right, full body visible, centered consistently in each cell
+- Same scale/proportions and costume details in all frames
+- 1930s rubber hose, Cuphead-inspired thick ink outlines, subtle watercolor
+  shading ON CHARACTER ONLY
+- Background must be pure flat #00FF00
+- No checkerboard, no shadows on background, no text, no extra props except boomerang
+
+Frame map (expressive "pull from utility belt pocket" read is required):
+1 pocket_reach_windup: clear anticipation -- one hand reaching to utility belt pocket,
+  fingers hooking into pocket opening while torso coils and knees load. Expression shows
+  effort and intent (brows pinched, jaw set). Cape gathers from the twist.
+2 pocket_pull: boomerang visibly emerging from belt pocket, elbow driving back then up,
+  chest turning open, belly lagging a beat. This frame must clearly show "item pulled
+  from belt," not a generic throw prep.
+3 release_01: torso uncoils hard, throwing arm accelerates forward, lead foot plants.
+  Boomerang leaves hand at end of this frame or start of next; strongest launch intent.
+4 release_02_followthrough: hand open after release, arm near full extension then crossing
+  down, rear heel lifted, torso rotated through, belly overshoot, cape whips through.
+5 recover: stance regains balance, hand no longer at pocket, arms returning to ready
+  posture, cape/belly settle. This frame should transition cleanly into idle/walk/run.
 ```
 
-## Run (start + 6-frame loop + stop)
+## Boomerang Item (projectile, 6-frame loop, full sheet)
 
-### run_start
+Nano Banana full-sheet method for this item:
+- Generate ONE image containing all 6 boomerang frames
+- Final sheet size: `1536x256` (6 columns x 1 row of `256x256` cells)
+- Order: spin_01, spin_02, spin_03, spin_04, spin_05, spin_06
+- Padding and spacing: `0`
+
+### boomerang_item_sheet_06_loop
 ```text
-Create FRAME for RUN phase: start.
-Pose: weight shifting forward into first stride — rear foot pushing off ground,
-front foot reaching forward, torso leaning into the run, arms beginning to
-pump. Cape lags behind from sudden forward motion (rubber-hose drag). Belly
-shifts forward ahead of hips. Determined, gritted-teeth expression.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet for style matching only.
+Do not redesign the game style.
+Create ONE 6-frame BOOMERANG ITEM LOOP sprite sheet as a 6x1 grid.
+Output exactly 1536x256 with six 256x256 cells in strict order:
+1 spin_01, 2 spin_02, 3 spin_03, 4 spin_04, 5 spin_05, 6 spin_06.
+
+Item design requirements:
+- Single stylized boomerang weapon only (no character body)
+- Chunky readable shape at gameplay scale
+- Fatman style language: bold ink outline, subtle painted shading
+- Materials/colors that fit Fatman's palette (warm reds/browns with yellow accents)
+- Optional small engraved "F" motif if readable, no text labels
+
+Motion/readability requirements:
+- Frames depict smooth rotation progression for looping spin
+- Keep item centered in each cell with consistent size
+- No motion blur or smear
+- Frame 6 must loop seamlessly back to Frame 1
+
+Background:
+- Every non-item pixel must be pure flat #00FF00
+- No checkerboard, gradients, shadows, glow halos, or background texture
 ```
 
-### run_loop_01
+## Crouch (3 phases, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 3 crouch frames
+- Final sheet size: `768x256` (3 columns x 1 row of `256x256` cells)
+- Order: enter, hold, exit
+- Padding and spacing: `0`
+
+### crouch_sheet_03_cycle
 ```text
-Create FRAME for RUN phase: loop frame 1 of 6.
-Pose: contact — RIGHT foot strikes ground ahead, LEFT leg trailing behind,
-torso upright over planted foot, arms in opposition (left arm forward, right
-arm back). Cape streams behind. Belly settles from previous stride. Focused
-running grimace.
-Background pure #00FF00.
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 3-frame CROUCH cycle sprite sheet as a 3x1 grid.
+Output exactly 768x256 with three 256x256 cells in strict order:
+1 enter, 2 hold, 3 exit.
+
+Pose beats: quick lower -> stable compact hold -> rise to neutral.
+Maintain gameplay-readable low silhouette on frame 2 and clean handoff from
+frame 3 into idle or walk.
 ```
 
-### run_loop_02
+## Crawl (4-frame cycle: start + 2-loop + stop, full sheet)
+
+Nano Banana full-sheet method for this action:
+- Generate ONE image containing all 4 crawl frames
+- Final sheet size: `1024x256` (4 columns x 1 row of `256x256` cells)
+- Order: start, loop_01, loop_02, stop
+- Padding and spacing: `0`
+
+### crawl_sheet_04_cycle
 ```text
-Create FRAME for RUN phase: loop frame 2 of 6.
-Pose: passing — RIGHT foot planted, body driving forward over it, LEFT leg
-swinging through from behind to front (knee high), arms swapping mid-swing.
-Cape bounces slightly from the stride impact. Belly wobbles with a rubber-hose
-delay. Determined expression.
-Background pure #00FF00.
-```
+Use the input reference as the exact character model sheet. Do not redesign.
+Create ONE 4-frame CRAWL cycle sprite sheet as a 4x1 grid.
+Output exactly 1024x256 with four 256x256 cells in strict order:
+1 start, 2 loop_01, 3 loop_02, 4 stop.
 
-### run_loop_03
-```text
-Create FRAME for RUN phase: loop frame 3 of 6.
-Pose: push-off — RIGHT foot pushing off behind, LEFT foot reaching forward,
-body at full stride extension, arms wide in opposition. Cape stretches back
-at peak trail. Belly and belt buckle lag a beat behind torso (squash). Strong
-forward lean, teeth bared with effort.
-Background pure #00FF00.
-```
-
-### run_loop_04
-```text
-Create FRAME for RUN phase: loop frame 4 of 6.
-Pose: contact (mirror) — LEFT foot strikes ground ahead, RIGHT leg trailing
-behind, torso upright over planted foot, arms in opposition (right arm forward,
-left arm back). Cape streams behind. Belly settles from previous stride.
-Focused running grimace. Mirror of loop frame 1.
-Background pure #00FF00.
-```
-
-### run_loop_05
-```text
-Create FRAME for RUN phase: loop frame 5 of 6.
-Pose: passing (mirror) — LEFT foot planted, body driving forward over it,
-RIGHT leg swinging through from behind to front (knee high), arms swapping
-mid-swing. Cape bounces slightly. Belly wobbles with rubber-hose delay.
-Mirror of loop frame 2. Determined expression.
-Background pure #00FF00.
-```
-
-### run_loop_06
-```text
-Create FRAME for RUN phase: loop frame 6 of 6.
-Pose: push-off (mirror) — LEFT foot pushing off behind, RIGHT foot reaching
-forward, body at full stride extension, arms wide in opposition. Cape stretches
-back at peak trail. Belly and belt buckle lag a beat behind torso. Mirror of
-loop frame 3. Teeth bared with effort.
-Background pure #00FF00.
-```
-
-### run_stop
-```text
-Create FRAME for RUN phase: stop.
-Pose: skidding halt — front foot planted hard, rear foot dragging/braking,
-torso leaning back against momentum, arms thrown forward for balance. Cape
-swings forward past the body from sudden deceleration. Belly compresses
-forward then rebounds (rubber-hose overshoot). Wide-eyed braking expression,
-slight alarm.
-Background pure #00FF00.
-```
-
-## Jump (non-loop, 5 phases)
-
-### jump_takeoff
-```text
-Create FRAME for JUMP phase: takeoff.
-Pose: deepest anticipation squat into explosive launch — knees deeply bent,
-torso compressed, belly pushed up hard, then legs extending powerfully,
-body stretching upward/forward, arms driving like pistons, fists clenched,
-head slightly lagging behind torso (rubber-hose lag). Brows furrowed, jaw
-clenched, determined expression. Cape compressed then snapping outward from
-the burst of force.
-Background pure #00FF00.
-```
-
-### jump_ascent
-```text
-Create FRAME for JUMP phase: ascent.
-Pose: early-to-mid airborne rise — feet clearly off ground, legs trailing
-slightly back then beginning to tuck, torso angled upward, cape snapping
-downward then trailing behind. Belly and quilted suit lag behind torso with
-a delayed wobble (rubber-hose drag), arms stabilize outward. Upward motion
-still strong. Determined grimace.
-Background pure #00FF00.
-```
-
-### jump_apex
-```text
-Create FRAME for JUMP phase: apex.
-Pose: very brief hang at peak height — controlled slight stretch, eyes locked
-forward, jaw tight, compact silhouette. Cape and belt reach peak lag (a beat
-behind the body). Moment of weightless suspension. Confident, focused expression.
-Background pure #00FF00.
-```
-
-### jump_fall
-```text
-Create FRAME for JUMP phase: fall.
-Pose: body tips downward into descent — legs extend preparing for drop, arms
-lower into bracing posture, belly drops ahead of legs (rubber-hose lead),
-cape lifted upward by air drag. Clear downward intent, torso angled down.
-Brow set, bracing grimace. This frame must read as falling, not floating.
-Background pure #00FF00.
-```
-
-### jump_land
-```text
-Create FRAME for JUMP phase: land.
-Pose: heavy impact absorption — knees bent deeply, feet planted wide, torso
-compressed from the landing shock, belly squashes down, arms bracing outward
-for balance. Cape sweeps forward from sudden deceleration then settles. Ground
-contact line stable. Strained expression from impact force.
-Background pure #00FF00.
-```
-
-## Walk (6-frame loop)
-
-### walk_loop_01
-```text
-Create FRAME for WALK phase: loop frame 1 of 6.
-Pose: heavy heel-plant contact with RIGHT foot slightly ahead, LEFT foot behind
-rolling off toes, torso leaning forward only a little, shoulders relaxed. Belly
-leads the step with a soft outward sway and belt buckle lags behind. Cape hangs
-low with a small backward drag. Expression: tired but stubborn, brows knitted.
-Background pure #00FF00.
-```
-
-### walk_loop_02
-```text
-Create FRAME for WALK phase: loop frame 2 of 6.
-Pose: weight transfer over RIGHT leg, LEFT knee lifting through for passing step,
-arms swinging in short pendulum arcs (left forward, right back). Belly settles
-then wobbles inward a beat late. Cape gives a gentle bounce from the step impact.
-Expression: focused march, mouth clenched in a small grimace.
-Background pure #00FF00.
-```
-
-### walk_loop_03
-```text
-Create FRAME for WALK phase: loop frame 3 of 6.
-Pose: RIGHT push-off, LEFT foot reaching forward for next contact, stride length
-short and deliberate. Torso stretches slightly, then belt and belly drag behind
-for rubber-hose follow-through. Cape trails back at the widest arc of this side.
-Expression: determined trudge, eyes narrowed.
-Background pure #00FF00.
-```
-
-### walk_loop_04
-```text
-Create FRAME for WALK phase: loop frame 4 of 6.
-Pose: heavy heel-plant contact with LEFT foot ahead, RIGHT foot trailing behind,
-mirror of frame 1 but not perfectly rigid. Shoulders tilt opposite direction to
-keep balance. Belly sways forward with soft overshoot. Cape drifts backward and
-slightly outward. Expression: weary concentration, brow furrow maintained.
-Background pure #00FF00.
-```
-
-### walk_loop_05
-```text
-Create FRAME for WALK phase: loop frame 5 of 6.
-Pose: weight transfer over LEFT leg, RIGHT knee passing through, arms swapping
-mid-swing (right forward, left back). Belly retracts then rebounds with delayed
-wobble. Cape does a subtle secondary bounce. Keep feet contact line stable.
-Expression: small exhale face, lips pressed, eyes alert.
-Background pure #00FF00.
-```
-
-### walk_loop_06
-```text
-Create FRAME for WALK phase: loop frame 6 of 6.
-Pose: LEFT push-off, RIGHT foot reaching ahead to close the cycle. Torso extends
-slightly with a compact stride. Belly and cape lag behind body then begin to
-settle toward frame 1. This frame must transition seamlessly back to walk_loop_01.
-Expression: determined and grumpy, no smile.
-Background pure #00FF00.
-```
-
-## Skid (non-loop, 3 phases)
-
-### skid_enter
-```text
-Create FRAME for SKID phase: enter.
-Pose: sudden braking initiation from fast run -- lead foot slams down, trailing
-foot still driving forward, torso snapping backward against momentum. Arms throw
-forward for counterbalance. Belly compresses forward first before recoil. Cape
-whips forward from inertia. Expression: startled effort, eyes wider than normal.
-Background pure #00FF00.
-```
-
-### skid_hold
-```text
-Create FRAME for SKID phase: hold.
-Pose: peak skid pressure -- front leg bent and braced, rear leg dragging low,
-torso leaned back strongest, fists tightened. Belly squashes forward against the
-belt then starts to rebound. Cape swings through in front of body with a broad
-arc. Read as friction and resistance, not a jump. Expression: grit-teeth strain.
-Background pure #00FF00.
-```
-
-### skid_exit
-```text
-Create FRAME for SKID phase: exit.
-Pose: momentum resolved -- rear foot catches up under hips, torso returning toward
-upright, arms lowering from brace posture. Belly rebounds backward then settles.
-Cape falls back behind him with diminishing motion. This should flow cleanly into
-idle or run direction-change follow-up. Expression: controlled recovery scowl.
-Background pure #00FF00.
-```
-
-## Climb (4-frame cycle: enter + 2-loop + exit)
-
-### climb_enter
-```text
-Create FRAME for CLIMB phase: enter.
-Pose: first ladder grab -- near hand reaching to rung at chest height, far hand
-lower, one foot stepping onto rung while trailing foot still near ground plane.
-Torso rotates slightly toward ladder while remaining readable side profile. Belly
-compresses toward ladder with rubber-hose squash. Cape folds downward and inward.
-Expression: focused concentration, brows tight.
-Background pure #00FF00.
-```
-
-### climb_loop_01
-```text
-Create FRAME for CLIMB phase: loop frame 1 of 2.
-Pose: upward pull on one side -- top hand pulling, opposite knee lifted to next
-rung, supporting leg extended. Torso stretched vertically. Belly lags below chest
-then follows upward. Cape hangs with slight downward drag. Expression: exertion,
-jaw clenched but controlled.
-Background pure #00FF00.
-```
-
-### climb_loop_02
-```text
-Create FRAME for CLIMB phase: loop frame 2 of 2.
-Pose: mirrored alternating step -- opposite hand now pulls, opposite knee lifted.
-Keep centerline and scale consistent to avoid climbing jitter. Belly sways side
-to side with delayed follow-through. Cape shifts subtly opposite the pulling arm.
-Expression: same determined effort, no dramatic face change.
-Background pure #00FF00.
-```
-
-### climb_exit
-```text
-Create FRAME for CLIMB phase: exit.
-Pose: stepping off top edge -- one hand planted on ledge, lead leg transferring
-weight onto platform, trailing leg still on ladder rung. Torso pitches forward
-into stand. Belly leads onto platform with soft overshoot. Cape trails behind and
-starts to settle. This should transition naturally into idle or walk.
-Expression: relieved but stern.
-Background pure #00FF00.
-```
-
-## Attack (5 frames: windup + strike + followthrough + recovery + settle)
-
-### attack_windup
-```text
-Create FRAME for ATTACK phase: windup.
-Pose: clear anticipation -- hips and shoulders coiling backward, striking arm
-pulled far behind torso, non-striking arm forward for balance, knees bent for
-power. Belly and chest twist with pronounced squash. Cape gathers behind the turn.
-Expression: fierce scowl, teeth clenched, brows sharply angled.
-Background pure #00FF00.
-```
-
-### attack_strike_01
-```text
-Create FRAME for ATTACK phase: strike frame 1.
-Pose: explosive forward release -- striking fist shooting forward to near full
-extension, rear heel lifting from torque, torso uncoiling. Belly lags then snaps
-forward. Cape trails behind the acceleration. Silhouette must read impact line
-cleanly from side view. Expression: aggressive shout face, eyes focused ahead.
-Background pure #00FF00.
-```
-
-### attack_strike_02
-```text
-Create FRAME for ATTACK phase: strike frame 2 (impact peak).
-Pose: full extension impact beat -- fist at maximum reach, torso stretched, hips
-driven forward, support leg braced. Add slight squash at shoulder and belly for
-impact feel. Cape reaches widest trailing arc. This frame is the strongest contact
-moment and should read immediately at small scale.
-Background pure #00FF00.
-```
-
-### attack_recovery_01
-```text
-Create FRAME for ATTACK phase: recovery frame 1.
-Pose: recoil from impact -- striking arm starting to retract, torso rotating back
-toward neutral, knees absorbing return momentum. Belly overshoots past center then
-bounces back. Cape swings forward from delayed inertia. Expression: tight grimace,
-effort still visible.
-Background pure #00FF00.
-```
-
-### attack_recovery_02
-```text
-Create FRAME for ATTACK phase: recovery frame 2 (settle).
-Pose: controlled reset -- both feet grounded, torso nearly neutral, arms returning
-to ready stance. Belly and cape settle with small residual motion. Keep silhouette
-compatible with immediate transition to idle, walk, or run. Expression returns to
-default grumpy determination.
-Background pure #00FF00.
-```
-
-## Crouch (3 phases)
-
-### crouch_enter
-```text
-Create FRAME for CROUCH phase: enter.
-Pose: lowering into compact stance -- knees bending quickly, hips dropping, torso
-tilting slightly forward, arms pulling in near body. Belly compresses downward
-toward thighs with rubber-hose squash. Cape folds and bunches behind him.
-Expression: alert caution, brows lowered.
-Background pure #00FF00.
-```
-
-### crouch_hold
-```text
-Create FRAME for CROUCH phase: hold.
-Pose: stable low profile -- heels grounded, knees deeply bent, torso compact but
-readable, fists tucked. Belly remains compressed with slight wobble. Cape rests in
-a tight folded shape with tiny idle drift. Maintain strong silhouette for gameplay
-readability. Expression: tense vigilance.
-Background pure #00FF00.
-```
-
-### crouch_exit
-```text
-Create FRAME for CROUCH phase: exit.
-Pose: rising from low stance -- legs extending, torso lifting, arms opening back
-toward neutral. Belly rebounds upward from compression. Cape unfolds and drops back
-to its usual drape. Should transition smoothly into idle or walk. Expression:
-return to determined neutral scowl.
-Background pure #00FF00.
-```
-
-## Crawl (4-frame cycle: start + 2-loop + stop)
-
-### crawl_start
-```text
-Create FRAME for CRAWL phase: start.
-Pose: transition from crouch to forward crawl -- one hand plants ahead, opposite
-knee sliding forward, torso lowered near thigh line. Belly drags low and leads the
-motion. Cape tucks tightly to avoid ground clipping. Expression: focused effort,
-slightly embarrassed grit.
-Background pure #00FF00.
-```
-
-### crawl_loop_01
-```text
-Create FRAME for CRAWL phase: loop frame 1 of 2.
-Pose: alternating limb drive -- RIGHT hand and LEFT knee advance while opposite
-pair supports weight. Torso stretched forward low to ground. Belly lags then
-settles onto movement. Cape trails backward in a compressed ribbon shape.
-Expression: strained determination.
-Background pure #00FF00.
-```
-
-### crawl_loop_02
-```text
-Create FRAME for CRAWL phase: loop frame 2 of 2.
-Pose: mirrored crawl step -- LEFT hand and RIGHT knee advance, maintaining equal
-scale and anchor line for clean looping. Belly sways side-to-side with delayed
-rubber-hose follow-through. Cape shifts opposite to hand lead. Expression remains
-focused with clenched mouth. Designed to loop back to crawl_loop_01.
-Background pure #00FF00.
-```
-
-### crawl_stop
-```text
-Create FRAME for CRAWL phase: stop.
-Pose: decelerate and gather under body -- hands drawing back, knees tucking in,
-torso lifting slightly toward crouch. Belly compresses then rebounds inward. Cape
-settles closer to body. This frame should hand off cleanly into crouch_hold.
-Expression: relieved but still alert.
-Background pure #00FF00.
+Pose beats: crouch-to-crawl transition -> alternating crawl drive -> mirrored drive
+-> gather back toward crouch.
+Keep body low, maintain stable anchor line for the loop pair (frames 2 and 3), and
+make frame 4 hand off cleanly into crouch_hold.
 ```
 
 ## Recommended Generation Settings
 
 - Image model: `Flux 2 Dev LoRA` or `Gemini 3 (Nano Banana Pro)` (any img2img model)
-- Image size: `1024x1024`
+- Image size: use the exact action sheet size listed in each section
+- Cell size: always `256x256`
+- Background: pure flat `#00FF00`
 - Inference steps: `24-30` (Flux) / model default (Gemini)
 - Guidance scale: `4.5-6.0` (Flux) / model default (Gemini)
 - Image strength (reference influence): `0.8-0.9`
@@ -550,6 +384,8 @@ generatedSprites/walk/
 generatedSprites/skid/
 generatedSprites/climb/
 generatedSprites/attack/
+generatedSprites/boomerang-throw/
+generatedSprites/items/boomerang/
 generatedSprites/crouch/
 generatedSprites/crawl/
 ```

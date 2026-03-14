@@ -1,0 +1,124 @@
+{
+  "sourceFile": "stage/enemies/Fatman Quilted Metroplis Stage _enemy-mine-bug.png_01/Fatman Quilted Metroplis Stage _enemy-mine-bug.png_0001.png",
+  "action": "enemy-mine-bug",
+  "width": 4096,
+  "height": 512,
+  "frameCount": 8,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_00.png",
+      "bbox": {
+        "left": 22,
+        "top": 73,
+        "right": 514,
+        "bottom": 446
+      },
+      "size": {
+        "width": 509,
+        "height": 390
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_01.png",
+      "bbox": {
+        "left": 531,
+        "top": 78,
+        "right": 1026,
+        "bottom": 446
+      },
+      "size": {
+        "width": 512,
+        "height": 385
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_02.png",
+      "bbox": {
+        "left": 1043,
+        "top": 40,
+        "right": 1539,
+        "bottom": 448
+      },
+      "size": {
+        "width": 513,
+        "height": 425
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_03.png",
+      "bbox": {
+        "left": 1556,
+        "top": 76,
+        "right": 2050,
+        "bottom": 447
+      },
+      "size": {
+        "width": 511,
+        "height": 388
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_04.png",
+      "bbox": {
+        "left": 2070,
+        "top": 73,
+        "right": 2564,
+        "bottom": 447
+      },
+      "size": {
+        "width": 511,
+        "height": 391
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_05.png",
+      "bbox": {
+        "left": 2574,
+        "top": 31,
+        "right": 3068,
+        "bottom": 447
+      },
+      "size": {
+        "width": 511,
+        "height": 433
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_06.png",
+      "bbox": {
+        "left": 3083,
+        "top": 54,
+        "right": 3572,
+        "bottom": 447
+      },
+      "size": {
+        "width": 506,
+        "height": 410
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/enemy-mine-bug/frames/frame_07.png",
+      "bbox": {
+        "left": 3585,
+        "top": 51,
+        "right": 4074,
+        "bottom": 448
+      },
+      "size": {
+        "width": 506,
+        "height": 414
+      }
+    }
+  ]
+}

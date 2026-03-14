@@ -1,0 +1,82 @@
+{
+  "sourceFile": "fatmanSprites/jump/Fatman Character Attack normals.webp",
+  "action": "attack",
+  "width": 4096,
+  "height": 4096,
+  "frameCount": 5,
+  "alphaThreshold": 30,
+  "minAreaRatio": 0.0008,
+  "padding": 10,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/attack/frames/frame_00.png",
+      "bbox": {
+        "left": 292,
+        "top": 239,
+        "right": 1230,
+        "bottom": 1240
+      },
+      "size": {
+        "width": 959,
+        "height": 1022
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/attack/frames/frame_01.png",
+      "bbox": {
+        "left": 2550,
+        "top": 281,
+        "right": 3861,
+        "bottom": 1242
+      },
+      "size": {
+        "width": 1332,
+        "height": 982
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/attack/frames/frame_02.png",
+      "bbox": {
+        "left": 1337,
+        "top": 1536,
+        "right": 2682,
+        "bottom": 2570
+      },
+      "size": {
+        "width": 1366,
+        "height": 1055
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/attack/frames/frame_03.png",
+      "bbox": {
+        "left": 323,
+        "top": 2840,
+        "right": 1373,
+        "bottom": 3886
+      },
+      "size": {
+        "width": 1071,
+        "height": 1067
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/attack/frames/frame_04.png",
+      "bbox": {
+        "left": 2685,
+        "top": 2816,
+        "right": 3685,
+        "bottom": 3888
+      },
+      "size": {
+        "width": 1021,
+        "height": 1093
+      }
+    }
+  ]
+}

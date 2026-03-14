@@ -11,6 +11,7 @@ type PlayerState =
   | 'walk'
   | 'run'
   | 'jump'
+  | 'double-jump'
   | 'fall'
   | 'crouch'
   | 'crawl'
@@ -214,7 +215,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.setVelocityY(JUMP_VELOCITY * 0.85);
       this.hasDoubleJumped = true;
       this.jumpBufferTimer = 0;
-      this.state = 'jump';
+      this.state = 'double-jump';
       this.emitDoubleJumpEffect();
     }
 
@@ -260,7 +261,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
           this.state = 'walk';
         }
       } else {
-        if (this.body.velocity.y < 0) {
+        if (this.state === 'double-jump' && this.body.velocity.y < 0) {
+          // Keep the dedicated double-jump state through the ascent.
+          this.state = 'double-jump';
+        } else if (this.body.velocity.y < 0) {
           this.state = 'jump';
         } else {
           this.state = 'fall';
@@ -430,8 +434,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         animKey = 'fatman-walk';
         break;
       case 'run':
-      case 'dash':
         animKey = 'fatman-run';
+        break;
+      case 'dash':
+        animKey = 'fatman-rush';
         break;
       case 'skid':
         animKey = 'fatman-skid';
@@ -439,6 +445,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       case 'jump':
       case 'fall':
         animKey = 'fatman-jump';
+        break;
+      case 'double-jump':
+        animKey = 'fatman-double-jump';
         break;
       case 'wall-slide':
       case 'climb':

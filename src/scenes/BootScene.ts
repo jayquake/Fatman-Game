@@ -42,7 +42,15 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 128,
       frameHeight: 128,
     });
+    this.load.spritesheet('fatman-rush', 'assets/sprites/fatman-rush.png', {
+      frameWidth: 128,
+      frameHeight: 128,
+    });
     this.load.spritesheet('fatman-jump', 'assets/sprites/fatman-jump.png', {
+      frameWidth: 128,
+      frameHeight: 128,
+    });
+    this.load.spritesheet('fatman-double-jump', 'assets/sprites/fatman-double-jump.png', {
       frameWidth: 128,
       frameHeight: 128,
     });
@@ -59,6 +67,10 @@ export class BootScene extends Phaser.Scene {
       frameHeight: 128,
     });
     this.load.spritesheet('fatman-attack', 'assets/sprites/fatman-attack.png', {
+      frameWidth: 128,
+      frameHeight: 128,
+    });
+    this.load.spritesheet('fatman-breakdance-combo', 'assets/sprites/fatman-breakdance-combo.png', {
       frameWidth: 128,
       frameHeight: 128,
     });
@@ -177,22 +189,25 @@ export class BootScene extends Phaser.Scene {
     }> = [
       { key: 'fatman-idle', texture: 'fatman-idle', frameRate: 4, repeat: -1 },
       { key: 'fatman-run', texture: 'fatman-run', frameRate: 12, repeat: -1 },
+      { key: 'fatman-rush', texture: 'fatman-rush', frameRate: 14, repeat: -1 },
       { key: 'fatman-jump', texture: 'fatman-jump', frameRate: 10, repeat: 0 },
+      { key: 'fatman-double-jump', texture: 'fatman-double-jump', frameRate: 10, repeat: 0 },
       { key: 'fatman-walk', texture: 'fatman-walk', frameRate: 8, repeat: -1 },
       { key: 'fatman-skid', texture: 'fatman-skid', frameRate: 8, repeat: 0 },
       { key: 'fatman-climb', texture: 'fatman-climb', frameRate: 8, repeat: -1 },
       { key: 'fatman-attack', texture: 'fatman-attack', frameRate: 11, repeat: 0 },
+      { key: 'fatman-breakdance-combo', texture: 'fatman-breakdance-combo', frameRate: 11, repeat: 0 },
       { key: 'fatman-crouch', texture: 'fatman-crouch', frameRate: 6, repeat: -1 },
       { key: 'fatman-crawl', texture: 'fatman-crawl', frameRate: 8, repeat: -1 },
     ];
 
     for (const anim of fatmanAnims) {
       const tex = this.textures.get(anim.texture);
-      const total = tex.frameTotal - 1;
-      if (total <= 0) continue;
+      const lastFrame = tex.frameTotal - 1;
+      if (lastFrame < 0) continue;
       this.anims.create({
         key: anim.key,
-        frames: this.anims.generateFrameNumbers(anim.texture, { start: 0, end: total - 1 }),
+        frames: this.anims.generateFrameNumbers(anim.texture, { start: 0, end: lastFrame }),
         frameRate: anim.frameRate,
         repeat: anim.repeat,
       });

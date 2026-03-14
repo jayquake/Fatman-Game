@@ -1,0 +1,124 @@
+{
+  "sourceFile": "fatmanSprites/jump/Fatman Character breathloop.png",
+  "action": "idle",
+  "width": 1456,
+  "height": 720,
+  "frameCount": 8,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/idle/frames/frame_00.png",
+      "bbox": {
+        "left": 20,
+        "top": 24,
+        "right": 315,
+        "bottom": 347
+      },
+      "size": {
+        "width": 312,
+        "height": 340
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/idle/frames/frame_01.png",
+      "bbox": {
+        "left": 381,
+        "top": 24,
+        "right": 687,
+        "bottom": 347
+      },
+      "size": {
+        "width": 323,
+        "height": 340
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/idle/frames/frame_02.png",
+      "bbox": {
+        "left": 740,
+        "top": 16,
+        "right": 1048,
+        "bottom": 347
+      },
+      "size": {
+        "width": 325,
+        "height": 348
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/idle/frames/frame_03.png",
+      "bbox": {
+        "left": 1108,
+        "top": 24,
+        "right": 1412,
+        "bottom": 347
+      },
+      "size": {
+        "width": 321,
+        "height": 340
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/idle/frames/frame_04.png",
+      "bbox": {
+        "left": 40,
+        "top": 378,
+        "right": 317,
+        "bottom": 706
+      },
+      "size": {
+        "width": 294,
+        "height": 345
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/idle/frames/frame_05.png",
+      "bbox": {
+        "left": 411,
+        "top": 381,
+        "right": 658,
+        "bottom": 705
+      },
+      "size": {
+        "width": 264,
+        "height": 341
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/idle/frames/frame_06.png",
+      "bbox": {
+        "left": 751,
+        "top": 376,
+        "right": 1051,
+        "bottom": 702
+      },
+      "size": {
+        "width": 317,
+        "height": 343
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/idle/frames/frame_07.png",
+      "bbox": {
+        "left": 1108,
+        "top": 376,
+        "right": 1407,
+        "bottom": 702
+      },
+      "size": {
+        "width": 316,
+        "height": 343
+      }
+    }
+  ]
+}
