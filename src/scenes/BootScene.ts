@@ -35,57 +35,77 @@ export class BootScene extends Phaser.Scene {
     });
 
     this.load.spritesheet('fatman-idle', 'assets/sprites/fatman-idle.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 160,
     });
     this.load.spritesheet('fatman-run', 'assets/sprites/fatman-run.png', {
-      frameWidth: 128,
-      frameHeight: 128,
-    });
-    this.load.spritesheet('fatman-rush', 'assets/sprites/fatman-rush.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 160,
     });
     this.load.spritesheet('fatman-jump', 'assets/sprites/fatman-jump.png', {
-      frameWidth: 128,
-      frameHeight: 128,
-    });
-    this.load.spritesheet('fatman-double-jump', 'assets/sprites/fatman-double-jump.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 215,
     });
     this.load.spritesheet('fatman-walk', 'assets/sprites/fatman-walk.png', {
-      frameWidth: 128,
-      frameHeight: 128,
-    });
-    this.load.spritesheet('fatman-skid', 'assets/sprites/fatman-skid.png', {
-      frameWidth: 128,
-      frameHeight: 128,
-    });
-    this.load.spritesheet('fatman-climb', 'assets/sprites/fatman-climb.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 160,
     });
     this.load.spritesheet('fatman-attack', 'assets/sprites/fatman-attack.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 320,
+      frameHeight: 160,
     });
     this.load.spritesheet('fatman-breakdance-combo', 'assets/sprites/fatman-breakdance-combo.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 160,
+    });
+    this.load.spritesheet('fatman-belly-bounce', 'assets/sprites/fatman-belly-bounce.png', {
+      frameWidth: 160,
+      frameHeight: 361,
+    });
+    this.load.spritesheet('fatman-dash', 'assets/sprites/fatman-dash.png', {
+      frameWidth: 160,
+      frameHeight: 160,
+    });
+    this.load.spritesheet('fatman-skid', 'assets/sprites/fatman-skid.png', {
+      frameWidth: 160,
+      frameHeight: 160,
     });
     this.load.spritesheet('fatman-crouch', 'assets/sprites/fatman-crouch.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 160,
     });
     this.load.spritesheet('fatman-crawl', 'assets/sprites/fatman-crawl.png', {
-      frameWidth: 128,
-      frameHeight: 128,
+      frameWidth: 160,
+      frameHeight: 160,
+    });
+    this.load.spritesheet('fatman-wall-slide', 'assets/sprites/fatman-wall-slide.png', {
+      frameWidth: 160,
+      frameHeight: 160,
+    });
+    this.load.spritesheet('fatman-double-jump', 'assets/sprites/fatman-double-jump.png', {
+      frameWidth: 160,
+      frameHeight: 215,
+    });
+    this.load.spritesheet('fatman-fall', 'assets/sprites/fatman-fall.png', {
+      frameWidth: 160,
+      frameHeight: 215,
+    });
+    this.load.spritesheet('fatman-hurt', 'assets/sprites/fatman-hurt.png', {
+      frameWidth: 160,
+      frameHeight: 160,
+    });
+    this.load.spritesheet('fatman-dead', 'assets/sprites/fatman-dead.png', {
+      frameWidth: 160,
+      frameHeight: 160,
     });
 
-    this.load.spritesheet('enemy-grunt', 'assets/sprites/enemy-grunt.png', {
-      frameWidth: 90,
-      frameHeight: 90,
+    this.load.spritesheet('enemy-grunt-tracksuit', 'assets/sprites/enemy-grunt-tracksuit.png', {
+      frameWidth: 160,
+      frameHeight: 160,
+    });
+    this.load.spritesheet('enemy-grunt-street', 'assets/sprites/enemy-grunt-street.png', {
+      frameWidth: 160,
+      frameHeight: 160,
     });
     this.load.spritesheet('enemy-floater', 'assets/sprites/enemy-floater.png', {
       frameWidth: 77,
@@ -111,19 +131,45 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 64,
       frameHeight: 64,
     });
+    this.load.spritesheet('enemy-lackey', 'assets/sprites/enemy-lackey.png', {
+      frameWidth: 90,
+      frameHeight: 90,
+    });
     this.load.image('enemy-spit-proj', 'assets/sprites/enemy-spit-proj.png');
     this.load.image('enemy-mine', 'assets/sprites/enemy-mine.png');
 
+    const peanutManSheets = ['idle', 'walk', 'shoot', 'jump', 'stomp', 'hurt', 'death'];
+    for (const state of peanutManSheets) {
+      this.load.spritesheet(`peanut-man-${state}`, `assets/sprites/peanut-man-${state}.png`, {
+        frameWidth: 200,
+        frameHeight: 200,
+      });
+    }
+
     this.load.image('tileset', 'assets/tiles/tileset.png');
 
-    // --- Parallax background layers (8 rooms x 3 layers) ---
-    const roomIds = ['entrance', 'corridor', 'shaft', 'cave', 'upper', 'boss', 'secret', 'final'];
+    // --- Title / intro ---
+    this.load.image('fatman-intro', 'assets/fatman-intro.png');
+    this.load.image('album-ciao', 'assets/album-ciao.png');
+    this.load.audio('music-ciao', 'assets/music/Ciao.mp3');
+
+    // --- Static background for entrance ---
+    this.load.image('bg-entrance-static', 'assets/backgrounds/entrance-far.png');
+
+    // --- Parallax background layers (alley starting rooms + remaining 7 rooms x 3 layers) ---
+    const roomIds = [
+      'alley-1', 'alley-2', 'alley-3', 'alley-4', 'alley-5',
+      'corridor', 'shaft', 'cave', 'upper', 'boss', 'secret', 'final',
+    ];
     const layerNames = ['far', 'mid', 'near'] as const;
     for (const roomId of roomIds) {
       for (const layer of layerNames) {
         this.load.image(`bg-${roomId}-${layer}`, `assets/backgrounds/${roomId}-${layer}.png`);
       }
     }
+
+    // --- StreetTile for alley ground ---
+    this.load.image('tile-street', 'assets/tiles/street-tile.png');
 
     // --- Per-room tile textures ---
     const tileTypes = [
@@ -188,22 +234,24 @@ export class BootScene extends Phaser.Scene {
       repeat: number;
     }> = [
       { key: 'fatman-idle', texture: 'fatman-idle', frameRate: 4, repeat: -1 },
-      { key: 'fatman-run', texture: 'fatman-run', frameRate: 12, repeat: -1 },
-      { key: 'fatman-rush', texture: 'fatman-rush', frameRate: 14, repeat: -1 },
       { key: 'fatman-jump', texture: 'fatman-jump', frameRate: 10, repeat: 0 },
-      { key: 'fatman-double-jump', texture: 'fatman-double-jump', frameRate: 10, repeat: 0 },
       { key: 'fatman-walk', texture: 'fatman-walk', frameRate: 8, repeat: -1 },
-      { key: 'fatman-skid', texture: 'fatman-skid', frameRate: 8, repeat: 0 },
-      { key: 'fatman-climb', texture: 'fatman-climb', frameRate: 8, repeat: -1 },
       { key: 'fatman-attack', texture: 'fatman-attack', frameRate: 11, repeat: 0 },
       { key: 'fatman-breakdance-combo', texture: 'fatman-breakdance-combo', frameRate: 11, repeat: 0 },
-      { key: 'fatman-crouch', texture: 'fatman-crouch', frameRate: 6, repeat: -1 },
-      { key: 'fatman-crawl', texture: 'fatman-crawl', frameRate: 8, repeat: -1 },
+      { key: 'fatman-belly-bounce', texture: 'fatman-belly-bounce', frameRate: 10, repeat: 0 },
+      { key: 'fatman-dash', texture: 'fatman-dash', frameRate: 14, repeat: 0 },
+      { key: 'fatman-skid', texture: 'fatman-skid', frameRate: 10, repeat: 0 },
+      { key: 'fatman-crawl', texture: 'fatman-crawl', frameRate: 6, repeat: -1 },
+      { key: 'fatman-wall-slide', texture: 'fatman-wall-slide', frameRate: 6, repeat: -1 },
+      { key: 'fatman-double-jump', texture: 'fatman-double-jump', frameRate: 12, repeat: 0 },
+      { key: 'fatman-fall', texture: 'fatman-fall', frameRate: 8, repeat: -1 },
+      { key: 'fatman-hurt', texture: 'fatman-hurt', frameRate: 12, repeat: 0 },
+      { key: 'fatman-dead', texture: 'fatman-dead', frameRate: 8, repeat: 0 },
     ];
 
     for (const anim of fatmanAnims) {
       const tex = this.textures.get(anim.texture);
-      const lastFrame = tex.frameTotal - 1;
+      const lastFrame = tex.frameTotal - 2;
       if (lastFrame < 0) continue;
       this.anims.create({
         key: anim.key,
@@ -214,9 +262,76 @@ export class BootScene extends Phaser.Scene {
     }
 
     this.anims.create({
-      key: 'enemy-grunt-idle',
-      frames: this.anims.generateFrameNumbers('enemy-grunt', { start: 0, end: 16 }),
+      key: 'fatman-run-start',
+      frames: this.anims.generateFrameNumbers('fatman-run', { start: 0, end: 2 }),
+      frameRate: 12,
+      repeat: 0,
+    });
+    this.anims.create({
+      key: 'fatman-run-loop',
+      frames: this.anims.generateFrameNumbers('fatman-run', { start: 0, end: 9 }),
+      frameRate: 12,
+      repeat: -1,
+    });
+    this.anims.create({
+      key: 'fatman-run-stop',
+      frames: this.anims.generateFrameNumbers('fatman-run', { start: 8, end: 9 }),
+      frameRate: 12,
+      repeat: 0,
+    });
+
+    const crouchTex = this.textures.get('fatman-crouch');
+    if (crouchTex.frameTotal > 1) {
+      this.anims.create({
+        key: 'fatman-crouch-enter',
+        frames: this.anims.generateFrameNumbers('fatman-crouch', { start: 0, end: 2 }),
+        frameRate: 8,
+        repeat: 0,
+      });
+      this.anims.create({
+        key: 'fatman-crouch-hold',
+        frames: this.anims.generateFrameNumbers('fatman-crouch', { start: 3, end: 4 }),
+        frameRate: 8,
+        repeat: -1,
+      });
+      this.anims.create({
+        key: 'fatman-crouch-exit',
+        frames: this.anims.generateFrameNumbers('fatman-crouch', { start: 5, end: 7 }),
+        frameRate: 8,
+        repeat: 0,
+      });
+    }
+
+    // Tracksuit grunt (11 frames total): walk 0-3, telegraph 4-5, punch 6-9, hurt 10
+    this.anims.create({
+      key: 'enemy-grunt-tracksuit-walk',
+      frames: this.anims.generateFrameNumbers('enemy-grunt-tracksuit', { start: 0, end: 3 }),
       frameRate: 8,
+      repeat: -1,
+    });
+    this.anims.create({
+      key: 'enemy-grunt-tracksuit-attack',
+      frames: this.anims.generateFrameNumbers('enemy-grunt-tracksuit', { start: 4, end: 9 }),
+      frameRate: 11,
+      repeat: 0,
+    });
+    this.anims.create({
+      key: 'enemy-grunt-tracksuit-hurt',
+      frames: this.anims.generateFrameNumbers('enemy-grunt-tracksuit', { start: 10, end: 10 }),
+      frameRate: 8,
+      repeat: 0,
+    });
+    // Street grunt (9 frames): walk 0-4, idle 5-8
+    this.anims.create({
+      key: 'enemy-grunt-street-walk',
+      frames: this.anims.generateFrameNumbers('enemy-grunt-street', { start: 0, end: 4 }),
+      frameRate: 8,
+      repeat: -1,
+    });
+    this.anims.create({
+      key: 'enemy-grunt-street-idle',
+      frames: this.anims.generateFrameNumbers('enemy-grunt-street', { start: 5, end: 8 }),
+      frameRate: 6,
       repeat: -1,
     });
 
@@ -261,5 +376,34 @@ export class BootScene extends Phaser.Scene {
       frameRate: 9,
       repeat: -1,
     });
+
+    this.anims.create({
+      key: 'enemy-lackey-idle',
+      frames: this.anims.generateFrameNumbers('enemy-lackey', { start: 0, end: 11 }),
+      frameRate: 10,
+      repeat: -1,
+    });
+
+    const peanutAnims: Array<{ state: string; frameRate: number; repeat: number }> = [
+      { state: 'idle', frameRate: 4, repeat: -1 },
+      { state: 'walk', frameRate: 8, repeat: -1 },
+      { state: 'shoot', frameRate: 10, repeat: 0 },
+      { state: 'jump', frameRate: 8, repeat: 0 },
+      { state: 'stomp', frameRate: 8, repeat: 0 },
+      { state: 'hurt', frameRate: 8, repeat: 0 },
+      { state: 'death', frameRate: 6, repeat: 0 },
+    ];
+    for (const pa of peanutAnims) {
+      const texKey = `peanut-man-${pa.state}`;
+      const tex = this.textures.get(texKey);
+      const lastFrame = tex.frameTotal - 2;
+      if (lastFrame < 0) continue;
+      this.anims.create({
+        key: texKey,
+        frames: this.anims.generateFrameNumbers(texKey, { start: 0, end: lastFrame }),
+        frameRate: pa.frameRate,
+        repeat: pa.repeat,
+      });
+    }
   }
 }

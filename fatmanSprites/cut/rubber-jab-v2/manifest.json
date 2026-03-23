@@ -1,0 +1,40 @@
+{
+  "sourceFile": "fatmanSprites/Attack Sprites/Attack Sprites_0002.png",
+  "action": "rubber-jab-v2",
+  "width": 4096,
+  "height": 1738,
+  "frameCount": 2,
+  "alphaThreshold": 30,
+  "minAreaRatio": 0.003,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/rubber-jab-v2/frames/frame_00.png",
+      "bbox": {
+        "left": 84,
+        "top": 107,
+        "right": 4034,
+        "bottom": 832
+      },
+      "size": {
+        "width": 3967,
+        "height": 742
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/rubber-jab-v2/frames/frame_01.png",
+      "bbox": {
+        "left": 84,
+        "top": 937,
+        "right": 3334,
+        "bottom": 1647
+      },
+      "size": {
+        "width": 3267,
+        "height": 727
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "sourceFile": "Peanut Man battle/Peanut Man battle_Gemini 3 (Nano Banana Pro)_06/Peanut Man battle_Gemini 3 (Nano Banana Pro)_13/Peanut Man battle_Gemini 3 (Nano Banana Pro)_0004.png",
+  "action": "seq-06-13-img0004",
+  "width": 1264,
+  "height": 848,
+  "frameCount": 6,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0004/frames/frame_00.png",
+      "bbox": {
+        "left": 21,
+        "top": 311,
+        "right": 209,
+        "bottom": 525
+      },
+      "size": {
+        "width": 205,
+        "height": 231
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0004/frames/frame_01.png",
+      "bbox": {
+        "left": 230,
+        "top": 310,
+        "right": 412,
+        "bottom": 522
+      },
+      "size": {
+        "width": 199,
+        "height": 229
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0004/frames/frame_02.png",
+      "bbox": {
+        "left": 433,
+        "top": 312,
+        "right": 612,
+        "bottom": 528
+      },
+      "size": {
+        "width": 196,
+        "height": 233
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0004/frames/frame_03.png",
+      "bbox": {
+        "left": 634,
+        "top": 311,
+        "right": 824,
+        "bottom": 526
+      },
+      "size": {
+        "width": 207,
+        "height": 232
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0004/frames/frame_04.png",
+      "bbox": {
+        "left": 846,
+        "top": 312,
+        "right": 1024,
+        "bottom": 528
+      },
+      "size": {
+        "width": 195,
+        "height": 233
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0004/frames/frame_05.png",
+      "bbox": {
+        "left": 1047,
+        "top": 312,
+        "right": 1239,
+        "bottom": 527
+      },
+      "size": {
+        "width": 209,
+        "height": 232
+      }
+    }
+  ]
+}

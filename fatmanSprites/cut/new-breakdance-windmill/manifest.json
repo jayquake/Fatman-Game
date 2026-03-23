@@ -1,0 +1,152 @@
+{
+  "sourceFile": "fatmanSprites/Fatman-Sprites/BreakdanceWindmill.png",
+  "action": "breakdance-combo",
+  "width": 1584,
+  "height": 672,
+  "frameCount": 10,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_00.png",
+      "bbox": {
+        "left": 37,
+        "top": 94,
+        "right": 302,
+        "bottom": 327
+      },
+      "size": {
+        "width": 282,
+        "height": 250
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_01.png",
+      "bbox": {
+        "left": 332,
+        "top": 94,
+        "right": 577,
+        "bottom": 325
+      },
+      "size": {
+        "width": 262,
+        "height": 248
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_02.png",
+      "bbox": {
+        "left": 620,
+        "top": 43,
+        "right": 907,
+        "bottom": 327
+      },
+      "size": {
+        "width": 304,
+        "height": 301
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_03.png",
+      "bbox": {
+        "left": 936,
+        "top": 44,
+        "right": 1223,
+        "bottom": 326
+      },
+      "size": {
+        "width": 304,
+        "height": 299
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_04.png",
+      "bbox": {
+        "left": 1254,
+        "top": 38,
+        "right": 1543,
+        "bottom": 327
+      },
+      "size": {
+        "width": 306,
+        "height": 306
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_05.png",
+      "bbox": {
+        "left": 32,
+        "top": 363,
+        "right": 334,
+        "bottom": 640
+      },
+      "size": {
+        "width": 319,
+        "height": 294
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_06.png",
+      "bbox": {
+        "left": 361,
+        "top": 368,
+        "right": 657,
+        "bottom": 643
+      },
+      "size": {
+        "width": 313,
+        "height": 292
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_07.png",
+      "bbox": {
+        "left": 667,
+        "top": 418,
+        "right": 998,
+        "bottom": 654
+      },
+      "size": {
+        "width": 348,
+        "height": 253
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_08.png",
+      "bbox": {
+        "left": 1029,
+        "top": 410,
+        "right": 1261,
+        "bottom": 644
+      },
+      "size": {
+        "width": 249,
+        "height": 251
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/new-breakdance-windmill/frames/frame_09.png",
+      "bbox": {
+        "left": 1294,
+        "top": 362,
+        "right": 1536,
+        "bottom": 644
+      },
+      "size": {
+        "width": 259,
+        "height": 299
+      }
+    }
+  ]
+}

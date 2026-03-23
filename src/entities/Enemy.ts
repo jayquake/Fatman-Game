@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-export type EnemyType = 'grunt' | 'floater' | 'boss' | 'runner' | 'spitter' | 'shield_guard' | 'mine_bug';
+export type EnemyType = 'grunt' | 'floater' | 'boss' | 'runner' | 'spitter' | 'shield_guard' | 'mine_bug' | 'lackey';
 
 interface EnemyConfig {
   spriteKey: string;
@@ -15,14 +15,14 @@ interface EnemyConfig {
 
 const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
   grunt: {
-    spriteKey: 'enemy-grunt',
-    animKey: 'enemy-grunt-idle',
+    spriteKey: 'enemy-grunt-street',
+    animKey: 'enemy-grunt-street-walk',
     hp: 1,
     speed: 60,
     damage: 1,
-    scale: 0.8,
-    bodyWidth: 50,
-    bodyHeight: 60,
+    scale: 0.6,
+    bodyWidth: 60,
+    bodyHeight: 80,
   },
   floater: {
     spriteKey: 'enemy-floater',
@@ -84,6 +84,16 @@ const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     bodyWidth: 42,
     bodyHeight: 30,
   },
+  lackey: {
+    spriteKey: 'enemy-lackey',
+    animKey: 'enemy-lackey-idle',
+    hp: 2,
+    speed: 70,
+    damage: 1,
+    scale: 0.9,
+    bodyWidth: 50,
+    bodyHeight: 60,
+  },
 };
 
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
@@ -105,13 +115,30 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   private shootTimer = 0;
   private mineTimer = 0;
   private leapCooldown = 0;
+  private dashCooldown = 0;
   private solidLayer?: Phaser.Tilemaps.TilemapLayer;
+
+  /** Tracksuit grunt punches; street grunt is walk-only visual variety. */
+  gruntVariant: 'tracksuit' | 'street' | null = null;
+  private gruntAttackCooldown = 0;
+  private gruntAttacking = false;
+  private gruntHurtLock = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, type: EnemyType) {
     const config = ENEMY_CONFIGS[type];
-    super(scene, x, y, config.spriteKey);
+    const textureKey =
+      type === 'grunt'
+        ? Math.random() < 0.5
+          ? 'enemy-grunt-tracksuit'
+          : 'enemy-grunt-street'
+        : config.spriteKey;
+
+    super(scene, x, y, textureKey);
 
     this.enemyType = type;
+    if (type === 'grunt') {
+      this.gruntVariant = textureKey === 'enemy-grunt-tracksuit' ? 'tracksuit' : 'street';
+    }
     this.hp = config.hp;
     this.maxHP = config.hp;
     this.damage = config.damage;
@@ -122,6 +149,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     this.setScale(config.scale);
     this.body.setSize(config.bodyWidth, config.bodyHeight);
+    if (type === 'grunt') {
+      this.body.setOffset(
+        Math.round((160 - config.bodyWidth) / 2),
+        160 - config.bodyHeight - 6,
+      );
+    }
     this.body.setCollideWorldBounds(true);
 
     if (type === 'floater') {
@@ -135,7 +168,15 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
 
     try {
-      this.play(config.animKey);
+      if (type === 'grunt') {
+        const walkKey =
+          this.gruntVariant === 'tracksuit'
+            ? 'enemy-grunt-tracksuit-walk'
+            : 'enemy-grunt-street-walk';
+        this.play(walkKey);
+      } else {
+        this.play(config.animKey);
+      }
     } catch {
       // animation may not exist yet
     }
@@ -158,7 +199,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     switch (this.enemyType) {
       case 'grunt':
-        this.updateGrunt();
+        this.updateGrunt(_delta, player);
         break;
       case 'floater':
         this.updateFloater(_delta);
@@ -178,6 +219,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       case 'mine_bug':
         this.updateMineBug(_delta);
         break;
+      case 'lackey':
+        this.updateLackey(_delta, player);
+        break;
     }
 
     if (this.healthBar) {
@@ -185,13 +229,67 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  private updateGrunt(): void {
+  private updateGrunt(delta: number, player?: Phaser.Physics.Arcade.Sprite): void {
+    if (this.gruntHurtLock) {
+      this.setVelocityX(0);
+      return;
+    }
+
+    if (this.gruntAttacking) {
+      this.setVelocityX(0);
+      return;
+    }
+
     this.setVelocityX(this.speed * this.patrolDirection);
     this.setFlipX(this.patrolDirection < 0);
 
     if (this.body.blocked.right || this.body.blocked.left || this.isLedgeAhead()) {
       this.patrolDirection *= -1;
     }
+
+    if (this.gruntVariant !== 'tracksuit') return;
+
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    if (!player?.active || !body.blocked.down) return;
+
+    if (this.gruntAttackCooldown > 0) {
+      this.gruntAttackCooldown -= delta;
+      return;
+    }
+
+    const dx = Math.abs(player.x - this.x);
+    const dy = Math.abs(player.y - this.y);
+    if (dx > 130 || dy > 52) return;
+
+    this.gruntAttacking = true;
+    this.setVelocityX(0);
+    this.play('enemy-grunt-tracksuit-attack');
+
+    const onAttackDone = (anim: Phaser.Animations.Animation) => {
+      if (anim.key !== 'enemy-grunt-tracksuit-attack') return;
+      this.off('animationcomplete', onAttackDone);
+      if (!this.alive || !this.active) return;
+      this.gruntAttacking = false;
+      this.gruntAttackCooldown = 2200;
+      this.play('enemy-grunt-tracksuit-walk');
+    };
+    this.on('animationcomplete', onAttackDone);
+  }
+
+  /**
+   * Tracksuit grunt punch: damage window on extended fist + impact frames (sheet indices 8–9).
+   */
+  gruntPunchDamageActive(): boolean {
+    if (!this.alive || this.gruntVariant !== 'tracksuit') return false;
+    const anim = this.anims.currentAnim;
+    if (!anim || anim.key !== 'enemy-grunt-tracksuit-attack') return false;
+    const f = this.anims.currentFrame?.textureFrame;
+    return f === 8 || f === 9;
+  }
+
+  /** Facing from patrol / AI (+1 = right). */
+  isFacingRight(): boolean {
+    return this.patrolDirection > 0;
   }
 
   private updateFloater(delta: number): void {
@@ -317,6 +415,37 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.scene.events.emit('enemy-mine', this.x, this.y + 8, 2500);
   }
 
+  private updateLackey(delta: number, player?: Phaser.Physics.Arcade.Sprite): void {
+    if (this.dashCooldown > 0) {
+      this.dashCooldown -= delta;
+      this.setVelocityX(this.speed * 1.8 * this.patrolDirection);
+      this.setFlipX(this.patrolDirection < 0);
+      if (this.body.blocked.right || this.body.blocked.left) {
+        this.dashCooldown = 0;
+        this.patrolDirection *= -1;
+      }
+      return;
+    }
+
+    this.setVelocityX(this.speed * 0.4 * this.patrolDirection);
+    this.setFlipX(this.patrolDirection < 0);
+
+    if (this.body.blocked.right || this.body.blocked.left || this.isLedgeAhead()) {
+      this.patrolDirection *= -1;
+    }
+
+    if (!player || !this.body.blocked.down) return;
+
+    const dx = player.x - this.x;
+    const dist = Math.abs(dx);
+    if (dist < 200 && dist > 40) {
+      this.patrolDirection = dx >= 0 ? 1 : -1;
+      this.setFlipX(this.patrolDirection < 0);
+      this.dashCooldown = 600;
+      this.setVelocityX(this.patrolDirection * this.speed * 1.8);
+    }
+  }
+
   private updateHealthBar(): void {
     if (!this.healthBar) return;
     this.healthBar.clear();
@@ -352,16 +481,66 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       if (this.alive && !this.isCharging) this.clearTint();
     });
 
+    if (attackerX !== undefined && this.enemyType !== 'floater') {
+      const knockDir = this.x < attackerX ? -1 : 1;
+      this.setVelocityX(knockDir * 120);
+      if (this.body.blocked.down) {
+        this.setVelocityY(-80);
+      }
+    }
+
     if (this.hp <= 0) {
       this.die();
+      return;
+    }
+
+    if (this.enemyType === 'grunt' && this.gruntVariant === 'tracksuit') {
+      this.gruntAttacking = false;
+      this.removeAllListeners('animationcomplete');
+      this.gruntHurtLock = true;
+      this.setVelocityX(0);
+      try {
+        this.play('enemy-grunt-tracksuit-hurt');
+      } catch {
+        this.gruntHurtLock = false;
+      }
+      const onHurtDone = (anim: Phaser.Animations.Animation) => {
+        if (anim.key !== 'enemy-grunt-tracksuit-hurt') return;
+        this.gruntHurtLock = false;
+        if (this.alive && this.active) {
+          try {
+            this.play('enemy-grunt-tracksuit-walk');
+          } catch {
+            /* ignore */
+          }
+        }
+      };
+      this.once('animationcomplete', onHurtDone);
     }
   }
 
   private die(): void {
     this.alive = false;
+    this.scene.cameras.main.shake(60, 0.004);
 
     if (this.enemyType === 'mine_bug') {
       this.scene.events.emit('enemy-mine', this.x, this.y + 8, 800);
+    }
+
+    if (this.scene.textures.exists('vfx-spark-03')) {
+      const burst = this.scene.add.particles(this.x, this.y, 'vfx-spark-03', {
+        quantity: 6,
+        lifespan: 350,
+        speed: { min: 30, max: 120 },
+        scale: { start: 0.1, end: 0 },
+        alpha: { start: 1, end: 0 },
+        blendMode: 'ADD',
+        tint: [0xff6644, 0xffaa22, 0xffdd66],
+        emitting: false,
+      });
+      burst.setDepth(5);
+      burst.explode(6, this.x, this.y);
+      this.scene.time.delayedCall(400, () => burst.destroy());
     }
 
     this.scene.tweens.add({

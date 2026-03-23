@@ -1,10 +1,32 @@
 import Phaser from 'phaser';
 import { Player } from '../entities/Player';
 import { Enemy, type EnemyType } from '../entities/Enemy';
+import { PeanutManBoss } from '../entities/PeanutManBoss';
 import { Collectible, type CollectibleType } from '../entities/Collectible';
 import { type RoomDef, type RoomDecoration, buildRooms, TILE_SIZE } from '../systems/RoomManager';
 import { SaveManager, type SaveData } from '../systems/SaveManager';
 import { MinimapManager } from '../systems/MinimapManager';
+
+export const ROOM_NAMES: Record<string, string> = {
+  'alley-1': 'Back Alley',
+  'alley-2': 'Dim Passage',
+  'alley-3': 'Wet Pavement',
+  'alley-4': 'Narrow Way',
+  'alley-5': 'Dead End',
+  'entrance': 'The Lonesome Foyer',
+  'corridor': 'Blue Fog Alley',
+  'shaft': 'The Weeping Stairwell',
+  'cave': 'The Drowned Basement',
+  'upper': 'Rooftop Solitude',
+  'boss': 'The Empty Ballroom',
+  'secret': 'The Forgotten Record Shop',
+  'final': 'The Last Song',
+  'peanut-boss': 'The Peanut Gallery',
+  'training': 'Training Arena',
+};
+
+/** Vertical padding so the camera can center on the player without clamping at room edges. */
+const CAMERA_BOUNDS_PAD = 120;
 
 export class GameScene extends Phaser.Scene {
   private player!: Player;
@@ -35,8 +57,16 @@ export class GameScene extends Phaser.Scene {
 
   private parallaxLayers: Phaser.GameObjects.TileSprite[] = [];
   private parallaxFactors: number[] = [];
+  private imageSpanningSprites: Phaser.GameObjects.Sprite[] = [];
+  private groundOverlay?: Phaser.GameObjects.TileSprite;
   private atmosphereBands: Phaser.GameObjects.Rectangle[] = [];
   private ambientEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
+  private lightSprites: Phaser.GameObjects.Arc[] = [];
+  private paused = false;
+  private pauseOverlay?: Phaser.GameObjects.Container;
+  private peanutManBoss?: PeanutManBoss;
+  private attackHitTargets = new Set<Phaser.GameObjects.GameObject>();
+  private lastPlayerAttackId = -1;
 
   constructor() {
     super({ key: 'GameScene' });
@@ -64,6 +94,89 @@ export class GameScene extends Phaser.Scene {
     this.upKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.UP);
 
     this.cameras.main.fadeIn(500);
+
+    this.exposeTrainingAPI();
+  }
+
+  /**
+   * Exposes `window.__FATMAN_TRAINING` — a Playwright-friendly API for
+   * spawning enemies, resetting player state, and warping to the training arena.
+   */
+  private exposeTrainingAPI(): void {
+    const scene = this;
+    const api = {
+      /** Warp to the training arena with full HP and all abilities. */
+      warp: () => {
+        const room = scene.rooms.find(r => r.id === 'training');
+        if (!room) return 'training room not found';
+        scene.saveData.hp = scene.saveData.maxHP;
+        scene.loadRoom(room, 4 * TILE_SIZE, 11 * TILE_SIZE);
+        scene.minimap.setCurrentRoom('training');
+        scene.player.abilities = { wallJump: true, doubleJump: true, dash: true };
+        return 'warped to training';
+      },
+      /** Spawn an enemy relative to the player. dx/dy are pixel offsets from the player. */
+      spawn: (type: EnemyType, dx = 200, dy = 0) => {
+        const x = scene.player.x + dx;
+        const y = scene.player.y + dy;
+        const enemy = new Enemy(scene, x, y, type);
+        const s = scene.currentRoom.playerScale ?? 1;
+        if (s !== 1) enemy.setScale(enemy.scaleX * s);
+        scene.enemies.push(enemy);
+        if (scene.solidLayer) {
+          scene.physics.add.collider(enemy, scene.solidLayer);
+          enemy.setSolidLayer(scene.solidLayer);
+        }
+        return { type, x: Math.round(x), y: Math.round(y), hp: enemy.hp };
+      },
+      /** Clear all enemies from the current room. */
+      clearEnemies: () => {
+        for (const e of scene.enemies) { if (e.active) e.destroy(); }
+        scene.enemies = [];
+        return 'enemies cleared';
+      },
+      /** Reset player: full HP, clear timers, teleport to spawn. */
+      resetPlayer: () => {
+        scene.player.hp = scene.player.maxHP;
+        scene.player.setPosition(4 * TILE_SIZE, 11 * TILE_SIZE);
+        scene.player.setVelocity(0, 0);
+        return { hp: scene.player.hp, maxHP: scene.player.maxHP };
+      },
+      /** Set player abilities. Pass partial object, e.g. { dash: true }. */
+      setAbilities: (a: Partial<typeof scene.player.abilities>) => {
+        Object.assign(scene.player.abilities, a);
+        return scene.player.abilities;
+      },
+      /** Set player HP directly. */
+      setHP: (hp: number, maxHP?: number) => {
+        if (maxHP !== undefined) scene.player.maxHP = maxHP;
+        scene.player.hp = hp;
+        scene.events.emit('player-healed', scene.player.hp, scene.player.maxHP);
+        return { hp: scene.player.hp, maxHP: scene.player.maxHP };
+      },
+      /** Get a snapshot of the current combat state. */
+      status: () => {
+        const p = scene.player;
+        const alive = scene.enemies.filter(e => e.alive);
+        return {
+          room: scene.currentRoom.id,
+          player: {
+            x: Math.round(p.x), y: Math.round(p.y),
+            vx: Math.round(p.body.velocity.x), vy: Math.round(p.body.velocity.y),
+            hp: p.hp, maxHP: p.maxHP, state: p.state,
+            anim: p.anims?.currentAnim?.key,
+            facingRight: p.facingRight,
+            combo: p.comboStage,
+            abilities: p.abilities,
+          },
+          enemies: alive.map(e => ({
+            type: e.enemyType, x: Math.round(e.x), y: Math.round(e.y),
+            hp: e.hp, maxHP: e.maxHP, alive: e.alive,
+          })),
+        };
+      },
+    };
+    (window as any).__FATMAN_TRAINING = api;
   }
 
   private loadRoom(room: RoomDef, playerX: number, playerY: number): void {
@@ -75,13 +188,16 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.buildTilemap(room);
+    this.createGroundOverlay(room);
     this.spawnEnemies(room);
+    this.spawnPeanutManBoss(room);
     this.spawnCollectibles(room);
     this.createDoorZones(room);
     this.createSavePoint(room);
     this.createParallaxBg(room);
     this.createAtmosphere(room);
     this.createAmbientVfx(room);
+    this.createLightSources(room);
     this.createDecorations(room);
 
     this.player = new Player(this, playerX, playerY);
@@ -89,16 +205,29 @@ export class GameScene extends Phaser.Scene {
     this.player.maxHP = this.saveData.maxHP;
     this.player.abilities = { ...this.saveData.abilities };
 
+    if (room.playerScale && room.playerScale !== 1.0) {
+      const s = room.playerScale;
+      this.player.setBaseScale(0.56 * s);
+      this.player.body.setSize(60, 90);
+      this.player.body.setOffset(50, 58);
+    }
+
     if (this.solidLayer) {
       this.physics.add.collider(this.player, this.solidLayer);
     }
 
-    this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
-    this.cameras.main.setBounds(0, 0, room.width, room.height);
+    this.cameras.main.setZoom(1.0);
+    this.cameras.main.startFollow(this.player, true, 0.08, 0.08, 0, -20);
+    this.cameras.main.setBounds(
+      0,
+      -CAMERA_BOUNDS_PAD,
+      room.width,
+      room.height + CAMERA_BOUNDS_PAD * 2,
+    );
     this.physics.world.setBounds(0, 0, room.width, room.height);
 
     this.events.emit('player-healed', this.player.hp, this.player.maxHP);
-    this.events.emit('room-changed', room.id);
+    this.events.emit('room-changed', room.id, ROOM_NAMES[room.id] ?? room.id);
   }
 
   private clearRoom(): void {
@@ -130,8 +259,22 @@ export class GameScene extends Phaser.Scene {
     for (const z of this.doorZones) z.destroy();
     this.doorZones = [];
 
+    for (const tl of this.parallaxLayers) {
+      if (tl.active) tl.destroy();
+    }
     this.parallaxLayers = [];
     this.parallaxFactors = [];
+
+    for (const sprite of this.imageSpanningSprites) {
+      if (sprite.active) sprite.destroy();
+    }
+    this.imageSpanningSprites = [];
+
+    if (this.groundOverlay) {
+      this.groundOverlay.destroy();
+      this.groundOverlay = undefined;
+    }
+
     for (const band of this.atmosphereBands) {
       if (band.active) band.destroy();
     }
@@ -141,6 +284,19 @@ export class GameScene extends Phaser.Scene {
       if (emitter.active) emitter.destroy();
     }
     this.ambientEmitters = [];
+
+    for (const light of this.lightSprites) {
+      if (light.active) light.destroy();
+    }
+    this.lightSprites = [];
+
+    if (this.peanutManBoss) {
+      if (this.peanutManBoss.active) this.peanutManBoss.destroy();
+      this.peanutManBoss = undefined;
+    }
+
+    this.attackHitTargets.clear();
+    this.lastPlayerAttackId = -1;
 
     if (this.player) {
       this.player.destroy();
@@ -203,9 +359,36 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private createGroundOverlay(room: RoomDef): void {
+    if (room.tileTheme?.platform !== 'tile-street') return;
+    if (!this.textures.exists('tile-street')) return;
+
+    if (this.solidLayer) {
+      this.solidLayer.setAlpha(0);
+    }
+
+    const tex = this.textures.get('tile-street').getSourceImage();
+    const tileH = tex.height;
+
+    const groundY = room.groundLineY ?? (room.tilemapData.rows - 2) * TILE_SIZE;
+    const overlap = 24;
+
+    const ts = this.add.tileSprite(
+      room.width / 2,
+      groundY - overlap + tileH / 2,
+      room.width,
+      tileH,
+      'tile-street',
+    );
+    ts.setDepth(1);
+    this.groundOverlay = ts;
+  }
+
   private spawnEnemies(room: RoomDef): void {
+    const s = room.playerScale ?? 1;
     for (const eDef of room.enemies) {
       const enemy = new Enemy(this, eDef.x, eDef.y, eDef.type);
+      if (s !== 1) enemy.setScale(enemy.scaleX * s);
       this.enemies.push(enemy);
       if (this.solidLayer) {
         this.physics.add.collider(enemy, this.solidLayer);
@@ -214,11 +397,25 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private spawnPeanutManBoss(room: RoomDef): void {
+    if (room.id !== 'peanut-boss') return;
+
+    const boss = new PeanutManBoss(this, 22 * TILE_SIZE, 10 * TILE_SIZE);
+    this.peanutManBoss = boss;
+
+    if (this.solidLayer) {
+      this.physics.add.collider(boss, this.solidLayer);
+      boss.setSolidLayer(this.solidLayer);
+    }
+  }
+
   private spawnCollectibles(room: RoomDef): void {
+    const s = this.currentRoom.playerScale ?? 1;
     for (const cDef of room.collectibles) {
       if (this.saveData.collectedItems.includes(cDef.id)) continue;
       const collectible = new Collectible(this, cDef.x, cDef.y, cDef.type);
       collectible.setData('collectId', cDef.id);
+      if (s !== 1) collectible.setScale(s);
       this.collectibles.push(collectible);
     }
   }
@@ -240,9 +437,12 @@ export class GameScene extends Phaser.Scene {
   private createSavePoint(room: RoomDef): void {
     if (!room.savePoint) return;
     const { x, y } = room.savePoint;
+    const s = room.playerScale ?? 1;
 
-    const glow = this.add.circle(x, y, 12, 0xffcc00, 0.3);
-    const core = this.add.circle(x, y, 6, 0xffcc00, 0.8);
+    const glowR = 12 * s;
+    const coreR = 6 * s;
+    const glow = this.add.circle(x, y, glowR, 0xffcc00, 0.3);
+    const core = this.add.circle(x, y, coreR, 0xffcc00, 0.8);
 
     this.tweens.add({
       targets: glow,
@@ -254,13 +454,29 @@ export class GameScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    const label = this.add.text(x, y - 20, 'SAVE', {
-      fontSize: '8px',
+    if (this.textures.exists('vfx-circle-03')) {
+      const shimmer = this.add.particles(x, y, 'vfx-circle-03', {
+        quantity: 1,
+        frequency: 600,
+        lifespan: { min: 1000, max: 1800 },
+        speedX: { min: -8, max: 8 },
+        speedY: { min: -20, max: -8 },
+        scale: { start: 0.06 * s, end: 0.02 * s },
+        alpha: { start: 0.4, end: 0 },
+        blendMode: 'ADD',
+        tint: [0xffcc00, 0xffe066],
+      });
+      shimmer.setDepth(2);
+    }
+
+    const label = this.add.text(x, y - 20 * s, 'SAVE', {
+      fontSize: `${Math.round(8 * s)}px`,
       fontFamily: 'monospace',
       color: '#ffcc00',
     }).setOrigin(0.5);
 
-    const saveZone = this.add.zone(x, y, 40, 40);
+    const zoneSize = 40 * s;
+    const saveZone = this.add.zone(x, y, zoneSize, zoneSize);
     this.physics.add.existing(saveZone, true);
     saveZone.setData('isSavePoint', true);
     saveZone.setData('saveX', x);
@@ -271,70 +487,144 @@ export class GameScene extends Phaser.Scene {
   private createParallaxBg(room: RoomDef): void {
     this.parallaxLayers = [];
     this.parallaxFactors = [];
+    this.imageSpanningSprites = [];
 
-    const layerConfig: Array<{ key: string; factor: number; depth: number }> = [];
-
-    if (room.bgLayers) {
-      const roomFactors = room.id === 'entrance'
-        ? { far: 0.06, mid: 0.2, near: 0.52 }
-        : room.id === 'corridor'
-          ? { far: 0.08, mid: 0.26, near: 0.62 }
-          : { far: 0.1, mid: 0.3, near: 0.6 };
-      layerConfig.push(
-        { key: room.bgLayers.far, factor: roomFactors.far, depth: -10 },
-        { key: room.bgLayers.mid, factor: roomFactors.mid, depth: -9 },
-        { key: room.bgLayers.near, factor: roomFactors.near, depth: -8 },
-      );
-    }
-
-    const hasImageLayers = layerConfig.some(l => this.textures.exists(l.key));
-
-    if (hasImageLayers) {
-      const viewW = this.cameras.main.width;
-      const viewH = this.cameras.main.height;
-
-      for (const cfg of layerConfig) {
-        if (!this.textures.exists(cfg.key)) continue;
-
-        const ts = this.add.tileSprite(viewW / 2, viewH / 2, viewW, viewH, cfg.key);
+    if (room.id === 'entrance') {
+      if (this.textures.exists('bg-entrance-static')) {
+        const viewW = this.cameras.main.width;
+        const viewH = this.cameras.main.height;
+        const ts = this.add.tileSprite(viewW / 2, viewH / 2, viewW, viewH, 'bg-entrance-static');
         ts.setScrollFactor(0);
-        ts.setDepth(cfg.depth);
-        if (cfg.depth === -10) {
-          ts.setAlpha(1.0);
-        } else if (cfg.depth === -9) {
-          ts.setAlpha(0.35);
-          ts.setBlendMode(Phaser.BlendModes.MULTIPLY);
-        } else if (cfg.depth === -8) {
-          ts.setAlpha(0.25);
-          ts.setBlendMode(Phaser.BlendModes.SCREEN);
-        }
-
-        const tex = this.textures.get(cfg.key).getSourceImage();
+        ts.setDepth(-10);
+        ts.setAlpha(1.0);
+        const tex = this.textures.get('bg-entrance-static').getSourceImage();
         const scale = viewH / tex.height;
         ts.setTileScale(scale, scale);
-
-        this.parallaxLayers.push(ts);
-        this.parallaxFactors.push(cfg.factor);
       }
-    } else {
+      return;
+    }
+
+    if (!room.bgLayers) {
       this.createFallbackParallaxBg(room);
+      return;
+    }
+
+    const hasLayers = [room.bgLayers.far, room.bgLayers.mid, room.bgLayers.near]
+      .some(k => this.textures.exists(k));
+    if (!hasLayers) {
+      this.createFallbackParallaxBg(room);
+      return;
+    }
+
+    if (room.imageSpanning) {
+      this.createImageSpanningParallax(room);
+    } else {
+      this.createTiledParallax(room);
+    }
+  }
+
+  private createImageSpanningParallax(room: RoomDef): void {
+    const bg = room.bgLayers!;
+    const sceneH = room.groundLineY ?? room.height;
+
+    // Mid layer: full-size Sprite in world space -- the image IS the level
+    if (this.textures.exists(bg.mid)) {
+      const tex = this.textures.get(bg.mid).getSourceImage();
+      const scaleX = room.width / tex.width;
+      const midSprite = this.add.sprite(room.width / 2, (tex.height * scaleX) / 2, bg.mid);
+      midSprite.setDepth(-9);
+      midSprite.setScrollFactor(1.0);
+      midSprite.setOrigin(0.5, 0.5);
+      midSprite.setScale(scaleX, scaleX);
+      this.imageSpanningSprites.push(midSprite);
+    }
+
+    if (this.textures.exists(bg.far)) {
+      const tex = this.textures.get(bg.far).getSourceImage();
+      const scaleX = room.width / tex.width;
+      const farSprite = this.add.sprite(room.width / 2, (tex.height * scaleX) / 2, bg.far);
+      farSprite.setDepth(-10);
+      farSprite.setScrollFactor(0.85, 1.0);
+      farSprite.setOrigin(0.5, 0.5);
+      farSprite.setScale(scaleX, scaleX);
+      farSprite.setAlpha(0.15);
+      this.imageSpanningSprites.push(farSprite);
+    }
+
+    if (this.textures.exists(bg.near)) {
+      const tex = this.textures.get(bg.near).getSourceImage();
+      const scaleX = room.width / tex.width;
+      const nearSprite = this.add.sprite(room.width / 2, (tex.height * scaleX) / 2, bg.near);
+      nearSprite.setDepth(-7);
+      nearSprite.setScrollFactor(1.05, 1.0);
+      nearSprite.setOrigin(0.5, 0.5);
+      nearSprite.setScale(scaleX, scaleX);
+      nearSprite.setAlpha(0.12);
+      this.imageSpanningSprites.push(nearSprite);
+    }
+  }
+
+  private createTiledParallax(room: RoomDef): void {
+    const bg = room.bgLayers!;
+    const roomFactors = room.id === 'corridor'
+      ? { far: 0.08, mid: 0.26, near: 0.62 }
+      : { far: 0.1, mid: 0.3, near: 0.6 };
+
+    const layerConfig = [
+      { key: bg.far, factor: roomFactors.far, depth: -10 },
+      { key: bg.mid, factor: roomFactors.mid, depth: -9 },
+      { key: bg.near, factor: roomFactors.near, depth: -8 },
+    ];
+
+    const viewW = this.cameras.main.width;
+    const viewH = this.cameras.main.height;
+
+    for (const cfg of layerConfig) {
+      if (!this.textures.exists(cfg.key)) continue;
+
+      const ts = this.add.tileSprite(viewW / 2, viewH / 2, viewW, viewH, cfg.key);
+      ts.setScrollFactor(0);
+      ts.setDepth(cfg.depth);
+
+      if (cfg.depth === -10) {
+        ts.setAlpha(1.0);
+      } else if (cfg.depth === -9) {
+        ts.setAlpha(0.35);
+        ts.setBlendMode(Phaser.BlendModes.MULTIPLY);
+      } else if (cfg.depth === -8) {
+        ts.setAlpha(0.25);
+        ts.setBlendMode(Phaser.BlendModes.SCREEN);
+      }
+
+      const tex = this.textures.get(cfg.key).getSourceImage();
+      const scale = viewH / tex.height;
+      ts.setTileScale(scale, scale);
+
+      this.parallaxLayers.push(ts);
+      this.parallaxFactors.push(cfg.factor);
     }
   }
 
   private createAtmosphere(room: RoomDef): void {
-    if (room.id !== 'entrance' && room.id !== 'corridor') return;
+    const isAlley = room.imageSpanning === true;
+    if (!isAlley && room.id !== 'entrance' && room.id !== 'corridor') return;
 
-    const topBand = this.add.rectangle(room.width / 2, room.height * 0.28, room.width + 320, 130, 0x95a9b5, 0.08);
+    const bandColor = isAlley ? 0x1a2030 : 0x95a9b5;
+    const lowColor = isAlley ? 0x151c28 : 0x7a8e9a;
+    const topAlpha = isAlley ? 0.06 : 0.08;
+    const lowAlpha = isAlley ? 0.10 : 0.12;
+
+    const topBand = this.add.rectangle(room.width / 2, room.height * 0.28, room.width + 320, 130, bandColor, topAlpha);
     topBand.setDepth(-7);
     topBand.setScrollFactor(0.2, 0.2);
 
-    const lowBand = this.add.rectangle(room.width / 2, room.height * 0.78, room.width + 320, 150, 0x7a8e9a, 0.12);
+    const lowBand = this.add.rectangle(room.width / 2, room.height * 0.78, room.width + 320, 150, lowColor, lowAlpha);
     lowBand.setDepth(-6);
     lowBand.setScrollFactor(0.35, 0.25);
 
     this.tweens.add({
       targets: topBand,
-      alpha: { from: 0.04, to: 0.12 },
+      alpha: { from: topAlpha * 0.5, to: topAlpha * 1.5 },
       duration: 4200,
       yoyo: true,
       repeat: -1,
@@ -343,7 +633,7 @@ export class GameScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: lowBand,
-      alpha: { from: 0.08, to: 0.16 },
+      alpha: { from: lowAlpha * 0.7, to: lowAlpha * 1.4 },
       duration: 3800,
       yoyo: true,
       repeat: -1,
@@ -354,39 +644,83 @@ export class GameScene extends Phaser.Scene {
   }
 
   private createAmbientVfx(room: RoomDef): void {
-    if (room.id !== 'entrance' && room.id !== 'corridor') return;
+    const isAlley = room.imageSpanning === true;
+    if (!isAlley && room.id !== 'entrance' && room.id !== 'corridor') return;
     if (!this.textures.exists('vfx-smoke-01') || !this.textures.exists('vfx-light-02')) return;
 
-    const smoke = this.add.particles(room.width / 2, room.height - 30, 'vfx-smoke-01', {
+    const groundY = room.groundLineY ?? room.height;
+
+    const smoke = this.add.particles(room.width / 2, groundY - 30, 'vfx-smoke-01', {
       quantity: 1,
-      frequency: 380,
+      frequency: isAlley ? 500 : 380,
       lifespan: { min: 1800, max: 2800 },
       speedX: { min: -10, max: 10 },
       speedY: { min: -32, max: -18 },
-      scale: { start: 0.06, end: 0.24 },
-      alpha: { start: 0.16, end: 0 },
+      scale: { start: isAlley ? 0.08 : 0.06, end: isAlley ? 0.28 : 0.24 },
+      alpha: { start: isAlley ? 0.10 : 0.16, end: 0 },
       rotate: { min: -30, max: 30 },
       blendMode: 'NORMAL',
-      tint: [0xb8c2c9, 0xaab6be],
+      tint: isAlley ? [0x2a3040, 0x1e2832] : [0xb8c2c9, 0xaab6be],
     });
     smoke.setDepth(-5);
-    smoke.setScrollFactor(0.45, 0.45);
+    smoke.setScrollFactor(isAlley ? 0.8 : 0.45, isAlley ? 0.8 : 0.45);
 
-    const motes = this.add.particles(room.width / 2, room.height * 0.38, 'vfx-light-02', {
+    const motes = this.add.particles(room.width / 2, groundY * 0.5, 'vfx-light-02', {
       quantity: 1,
-      frequency: 140,
+      frequency: isAlley ? 220 : 140,
       lifespan: { min: 2200, max: 3600 },
       speedX: { min: -22, max: 22 },
       speedY: { min: -6, max: 6 },
       scale: { start: 0.04, end: 0.01 },
-      alpha: { start: 0.12, end: 0 },
+      alpha: { start: isAlley ? 0.08 : 0.12, end: 0 },
       blendMode: 'ADD',
-      tint: [0xfff4c6, 0xffe8a8],
+      tint: isAlley ? [0xffe8a8, 0xffd488] : [0xfff4c6, 0xffe8a8],
     });
     motes.setDepth(-4);
-    motes.setScrollFactor(0.2, 0.2);
+    motes.setScrollFactor(isAlley ? 0.5 : 0.2, isAlley ? 0.5 : 0.2);
 
     this.ambientEmitters.push(smoke, motes);
+
+    if (isAlley && this.textures.exists('vfx-smoke-03')) {
+      const haze = this.add.particles(room.width / 2, groundY * 0.65, 'vfx-smoke-03', {
+        quantity: 1,
+        frequency: 800,
+        lifespan: { min: 3000, max: 5000 },
+        speedX: { min: -6, max: 6 },
+        speedY: { min: -4, max: 4 },
+        scale: { start: 0.15, end: 0.35 },
+        alpha: { start: 0.06, end: 0 },
+        rotate: { min: -10, max: 10 },
+        blendMode: 'NORMAL',
+        tint: [0x1a2030, 0x252e3e],
+      });
+      haze.setDepth(-5);
+      haze.setScrollFactor(0.6, 0.6);
+      this.ambientEmitters.push(haze);
+    }
+  }
+
+  private createLightSources(room: RoomDef): void {
+    if (!room.lightSources || room.lightSources.length === 0) return;
+
+    for (const ls of room.lightSources) {
+      const light = this.add.circle(ls.x, ls.y, ls.radius, ls.color, ls.intensity);
+      light.setDepth(-6);
+      light.setBlendMode(Phaser.BlendModes.ADD);
+
+      this.tweens.add({
+        targets: light,
+        alpha: { from: ls.intensity, to: ls.intensity * 0.6 },
+        scaleX: { from: 1.0, to: 1.05 },
+        scaleY: { from: 1.0, to: 1.05 },
+        duration: Phaser.Math.Between(1800, 2800),
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+
+      this.lightSprites.push(light);
+    }
   }
 
   private createFallbackParallaxBg(room: RoomDef): void {
@@ -437,6 +771,16 @@ export class GameScene extends Phaser.Scene {
     'prop-drain-grate': 32,
     'prop-newspaper-stack': 40,
     'prop-awning-stripe': 48,
+    'prop-trash-can': 48,
+    'prop-window-glow': 56,
+    'prop-hanging-sign': 40,
+    'prop-park-bench': 48,
+    'prop-jazz-poster': 56,
+    'prop-saxophone': 48,
+    'prop-gramophone-save': 56,
+    'prop-wooden-door': 80,
+    'prop-lightbulb': 24,
+    'prop-vinyl-pickup': 40,
   };
   private static readonly DEFAULT_PROP_HEIGHT = 64;
 
@@ -478,6 +822,31 @@ export class GameScene extends Phaser.Scene {
       this.spawnEnemyMine(x, y, fuseMs);
     });
 
+    this.events.on('boss-stomp', (x: number, y: number) => {
+      const blast = this.add.circle(x, y, 40, 0xff6644, 0.4);
+      blast.setDepth(3);
+      this.tweens.add({
+        targets: blast,
+        alpha: 0,
+        scaleX: 2.5,
+        scaleY: 1.5,
+        duration: 400,
+        onComplete: () => blast.destroy(),
+      });
+
+      if (this.player?.alive) {
+        const dx = this.player.x - x;
+        const dy = this.player.y - y;
+        if (dx * dx + dy * dy < 60 * 60) {
+          this.player.takeDamage(x);
+        }
+      }
+    });
+
+    this.events.on('boss-defeated', () => {
+      this.showAbilityText('BOSS DEFEATED!');
+    });
+
     this.events.on('player-died', () => {
       this.time.delayedCall(500, () => {
         this.saveData.hp = this.saveData.maxHP;
@@ -496,8 +865,88 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.input.keyboard!.on('keydown-ESC', () => {
-      // Pause menu placeholder
+      this.togglePause();
     });
+  }
+
+  private togglePause(): void {
+    if (this.paused) {
+      this.resumeGame();
+    } else {
+      this.pauseGame();
+    }
+  }
+
+  private pauseGame(): void {
+    this.paused = true;
+    this.physics.world.pause();
+
+    const { width, height } = this.cameras.main;
+
+    const container = this.add.container(0, 0);
+    container.setScrollFactor(0);
+    container.setDepth(200);
+
+    const dimBg = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
+    container.add(dimBg);
+
+    const titleText = this.add.text(width / 2, height * 0.35, 'PAUSED', {
+      fontSize: '32px',
+      fontFamily: 'Impact, sans-serif',
+      color: '#eee8ff',
+      stroke: '#1a0a2e',
+      strokeThickness: 4,
+      letterSpacing: 6,
+    }).setOrigin(0.5);
+    container.add(titleText);
+
+    const resumeText = this.add.text(width / 2, height * 0.55, 'RESUME  [ESC / ENTER]', {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: '#c4b5fd',
+      stroke: '#10131a',
+      strokeThickness: 2,
+    }).setOrigin(0.5);
+    container.add(resumeText);
+
+    const quitText = this.add.text(width / 2, height * 0.65, 'QUIT TO TITLE  [Q]', {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: '#c4b5fd',
+      stroke: '#10131a',
+      strokeThickness: 2,
+    }).setOrigin(0.5);
+    container.add(quitText);
+
+    this.tweens.add({
+      targets: resumeText,
+      alpha: { from: 1, to: 0.5 },
+      duration: 800,
+      yoyo: true,
+      repeat: -1,
+    });
+
+    this.pauseOverlay = container;
+
+    this.input.keyboard!.once('keydown-ENTER', () => {
+      if (this.paused) this.resumeGame();
+    });
+    this.input.keyboard!.once('keydown-Q', () => {
+      if (this.paused) {
+        this.resumeGame();
+        this.scene.stop('UIScene');
+        this.scene.start('TitleScene');
+      }
+    });
+  }
+
+  private resumeGame(): void {
+    this.paused = false;
+    this.physics.world.resume();
+    if (this.pauseOverlay) {
+      this.pauseOverlay.destroy();
+      this.pauseOverlay = undefined;
+    }
   }
 
   private setupDebugToggle(): void {
@@ -509,6 +958,10 @@ export class GameScene extends Phaser.Scene {
         this.physics.world.createDebugGraphic();
       }
     });
+
+    this.input.keyboard!.on('keydown-T', () => {
+      (window as any).__FATMAN_TRAINING?.warp();
+    });
   }
 
   private onSpikeHit(): void {
@@ -518,7 +971,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
-    if (this.transitioning) return;
+    if (this.transitioning || this.paused) return;
 
     this.player?.update(time, delta);
     this.checkPlayerHazardTiles();
@@ -528,6 +981,11 @@ export class GameScene extends Phaser.Scene {
         enemy.update(time, delta, this.player);
         this.checkPlayerEnemyCollision(enemy);
       }
+    }
+
+    if (this.peanutManBoss?.active && this.peanutManBoss.alive) {
+      this.peanutManBoss.update(time, delta, this.player);
+      this.checkPlayerBossCollision();
     }
 
     this.updateEnemyProjectiles();
@@ -579,19 +1037,49 @@ export class GameScene extends Phaser.Scene {
   private checkPlayerEnemyCollision(enemy: Enemy): void {
     if (!this.player?.alive || !enemy.alive) return;
 
+    const s = this.currentRoom.playerScale ?? 1;
+
+    if (this.player.isAttacking) {
+      if (this.player.attackId !== this.lastPlayerAttackId) {
+        this.lastPlayerAttackId = this.player.attackId;
+        this.attackHitTargets.clear();
+      }
+      if (!this.attackHitTargets.has(enemy)) {
+        const hb = this.player.attackHitbox;
+        const aDx = enemy.x - this.player.x;
+        const aDy = Math.abs(this.player.y - enemy.y);
+        const fwd = hb.forward * s;
+        const bck = hb.back * s;
+        const inHitbox = this.player.facingRight
+          ? (aDx > -bck && aDx < fwd)
+          : (aDx < bck && aDx > -fwd);
+        if (inHitbox && aDy < hb.height * s) {
+          this.attackHitTargets.add(enemy);
+          enemy.takeDamage(this.player.attackDamage, this.player.x);
+          this.performHitStop(40);
+          this.cameras.main.shake(50, 0.005);
+          this.emitAttackHitEffect(enemy.x, enemy.y, s);
+          return;
+        }
+      }
+    }
+
     const dx = this.player.x - enemy.x;
     const dy = this.player.y - enemy.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const minDist = 35;
+    const punchReach =
+      enemy.gruntPunchDamageActive() &&
+      (enemy.isFacingRight() ? dx >= -10 : dx <= 10);
+    const minDist = (punchReach ? 58 : 36) * s;
 
     if (dist < minDist) {
       if (this.player.body.velocity.y > 0 && this.player.y < enemy.y - 10) {
         enemy.takeDamage(1, this.player.x);
         this.player.setVelocityY(-250);
 
-        this.time.delayedCall(0, () => {
-          this.cameras.main.shake(50, 0.005);
-        });
+        this.performHitStop(40);
+        this.cameras.main.shake(50, 0.005);
+        this.emitAttackHitEffect(enemy.x, enemy.y - 10, s);
       } else {
         this.player.takeDamage(enemy.x);
         this.doorCooldownUntil = this.time.now + 600;
@@ -602,8 +1090,35 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private emitAttackHitEffect(x: number, y: number, s: number): void {
+    if (this.textures.exists('vfx-spark-03')) {
+      const burst = this.add.particles(x, y - 10, 'vfx-spark-03', {
+        quantity: 5,
+        lifespan: 280,
+        speed: { min: 40, max: 120 },
+        scale: { start: 0.09 * s, end: 0 },
+        alpha: { start: 0.9, end: 0 },
+        blendMode: 'ADD',
+        tint: [0xffcc00, 0xff8800, 0xff6644],
+        emitting: false,
+      });
+      burst.setDepth(5);
+      burst.explode(5, x, y - 10);
+      this.time.delayedCall(350, () => burst.destroy());
+    }
+  }
+
+  private performHitStop(ms: number): void {
+    this.physics.world.pause();
+    this.tweens.pauseAll();
+    this.time.delayedCall(ms, () => {
+      this.physics.world.resume();
+      this.tweens.resumeAll();
+    });
+  }
+
   private spawnEnemyProjectile(x: number, y: number, dirX: number, dirY: number): void {
-    const key = this.textures.exists('enemy-spit-proj') ? 'enemy-spit-proj' : 'enemy-grunt';
+    const key = this.textures.exists('enemy-spit-proj') ? 'enemy-spit-proj' : 'enemy-grunt-street';
     const projectile = this.physics.add.sprite(x, y, key);
     projectile.setDepth(2);
     projectile.setScale(key === 'enemy-spit-proj' ? 1 : 0.15);
@@ -625,7 +1140,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnEnemyMine(x: number, y: number, fuseMs: number): void {
-    const key = this.textures.exists('enemy-mine') ? 'enemy-mine' : 'enemy-grunt';
+    const key = this.textures.exists('enemy-mine') ? 'enemy-mine' : 'enemy-grunt-street';
     const mine = this.physics.add.sprite(x, y, key);
     mine.setDepth(2);
     mine.setScale(key === 'enemy-mine' ? 1 : 0.14);
@@ -852,10 +1367,101 @@ export class GameScene extends Phaser.Scene {
       this.minimap.setCurrentRoom(roomId);
       this.cameras.main.fadeIn(300);
 
+      this.showRoomCard(roomId);
+
       this.time.delayedCall(300, () => {
         this.transitioning = false;
       });
     });
+  }
+
+  private showRoomCard(roomId: string): void {
+    const displayName = ROOM_NAMES[roomId] ?? roomId;
+    const { width, height } = this.cameras.main;
+    const cx = this.cameras.main.scrollX + width / 2;
+    const cy = this.cameras.main.scrollY + height * 0.35;
+
+    const cardBg = this.add.rectangle(cx, cy, width * 0.6, 44, 0x000000, 0.6);
+    cardBg.setScrollFactor(0);
+    cardBg.setDepth(90);
+    cardBg.setAlpha(0);
+
+    const cardText = this.add.text(cx, cy, displayName.toUpperCase(), {
+      fontSize: '20px',
+      fontFamily: 'Impact, sans-serif',
+      color: '#eee8ff',
+      stroke: '#1a0a2e',
+      strokeThickness: 3,
+      letterSpacing: 3,
+    }).setOrigin(0.5);
+    cardText.setScrollFactor(0);
+    cardText.setDepth(91);
+    cardText.setAlpha(0);
+
+    this.tweens.add({
+      targets: [cardBg, cardText],
+      alpha: 1,
+      duration: 400,
+      ease: 'Cubic.easeOut',
+    });
+
+    this.time.delayedCall(1800, () => {
+      this.tweens.add({
+        targets: [cardBg, cardText],
+        alpha: 0,
+        duration: 500,
+        onComplete: () => {
+          cardBg.destroy();
+          cardText.destroy();
+        },
+      });
+    });
+  }
+
+  private checkPlayerBossCollision(): void {
+    if (!this.player?.alive || !this.peanutManBoss?.alive) return;
+
+    const boss = this.peanutManBoss;
+
+    if (this.player.isAttacking) {
+      if (this.player.attackId !== this.lastPlayerAttackId) {
+        this.lastPlayerAttackId = this.player.attackId;
+        this.attackHitTargets.clear();
+      }
+      if (!this.attackHitTargets.has(boss)) {
+        const hb = this.player.attackHitbox;
+        const aDx = boss.x - this.player.x;
+        const aDy = Math.abs(this.player.y - boss.y);
+        const inHitbox = this.player.facingRight
+          ? (aDx > -hb.back && aDx < hb.forward)
+          : (aDx < hb.back && aDx > -hb.forward);
+        if (inHitbox && aDy < hb.height) {
+          this.attackHitTargets.add(boss);
+          boss.takeDamage(this.player.attackDamage);
+          this.performHitStop(60);
+          this.cameras.main.shake(80, 0.008);
+          this.emitAttackHitEffect(boss.x, boss.y, 1);
+          return;
+        }
+      }
+    }
+
+    const dx = this.player.x - boss.x;
+    const dy = this.player.y - boss.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < 50) {
+      if (this.player.body.velocity.y > 0 && this.player.y < boss.y - 20) {
+        boss.takeDamage(1);
+        this.player.setVelocityY(-300);
+        this.performHitStop(60);
+        this.cameras.main.shake(80, 0.008);
+        this.emitAttackHitEffect(boss.x, boss.y - 20, 1);
+      } else {
+        this.player.takeDamage(boss.x);
+        this.doorCooldownUntil = this.time.now + 600;
+      }
+    }
   }
 
   private checkPlayerBounds(): void {

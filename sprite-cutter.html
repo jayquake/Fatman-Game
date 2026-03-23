@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head><title>Sprite Cutter + Cleaner</title></head>
+<body style="background:#222;color:#fff;font-family:monospace;padding:20px">
+<h2>Sprite Cutter + Cleaner</h2>
+<div id="status">Ready</div>
+<canvas id="canvas" style="border:1px solid #555;max-width:100%"></canvas>
+<div id="preview" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;background:#333;padding:10px"></div>
+
+<script>
+window._pipeline = {
+  BG_THRESHOLD: 50,
+  FEATHER: 14,
+  GAP_MIN: 3,
+  COL_FG_THRESHOLD: 0.02,
+
+  colorDistFromGrey(r, g, b) {
+    return Math.sqrt((r - 128) ** 2 + (g - 128) ** 2 + (b - 128) ** 2);
+  },
+
+  /**
+   * Load an image from URL onto a canvas and return the ImageData.
+   */
+  async loadImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        resolve({ img, canvas: c, ctx, width: img.width, height: img.height });
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  },
+
+  /**
+   * Detect sprite regions from ImageData by scanning for row + column gaps.
+   * Returns array of { left, top, right, bottom } rects.
+   */
+  detectSprites(ctx, w, h, opts = {}) {
+    const gapMin = opts.gapMin || this.GAP_MIN;
+    const fgThreshold = opts.colFgThreshold || this.COL_FG_THRESHOLD;
+    const bgThreshold = opts.bgThreshold || this.BG_THRESHOLD;
+    const minSize = opts.minSpriteSize || 60;
+
+    const data = ctx.getImageData(0, 0, w, h).data;
+
+    const isBg = (r, g, b, a) => {
+      if (a < 30) return true;
+      return this.colorDistFromGrey(r, g, b) < bgThreshold;
+    };
+
+    // Row density
+    const rowDensity = new Float32Array(h);
+    for (let y = 0; y < h; y++) {
+      let fg = 0;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (!isBg(data[i], data[i+1], data[i+2], data[i+3])) fg++;
+      }
+      rowDensity[y] = fg / w;
+    }
+
+    // Row gaps
+    const rowGaps = [];
+    let gStart = -1;
+    for (let y = 0; y < h; y++) {
+      if (rowDensity[y] < 0.02) {
+        if (gStart < 0) gStart = y;
+      } else {
+        if (gStart >= 0 && (y - gStart) > gapMin) {
+          rowGaps.push({ start: gStart, end: y });
+        }
+        gStart = -1;
+      }
+    }
+
+    const rowBands = [];
+    let top = 0;
+    for (const gap of rowGaps) {
+      if (gap.start - top > minSize) rowBands.push({ top, bottom: gap.start });
+      top = gap.end;
+    }
+    if (h - top > minSize) rowBands.push({ top, bottom: h });
+
+    // Column gaps per row band
+    const sprites = [];
+    for (const band of rowBands) {
+      const colDensity = new Float32Array(w);
+      for (let x = 0; x < w; x++) {
+        let fg = 0;
+        for (let y = band.top; y < band.bottom; y++) {
+          const i = (y * w + x) * 4;
+          if (!isBg(data[i], data[i+1], data[i+2], data[i+3])) fg++;
+        }
+        colDensity[x] = fg / (band.bottom - band.top);
+      }
+
+      const colGaps = [];
+      let cStart = -1;
+      for (let x = 0; x < w; x++) {
+        if (colDensity[x] < fgThreshold) {
+          if (cStart < 0) cStart = x;
+        } else {
+          if (cStart >= 0 && (x - cStart) > gapMin) {
+            colGaps.push({ start: cStart, end: x });
+          }
+          cStart = -1;
+        }
+      }
+
+      let left = 0;
+      for (const gap of colGaps) {
+        if (gap.start - left > minSize)
+          sprites.push({ left, top: band.top, right: gap.start, bottom: band.bottom });
+        left = gap.end;
+      }
+      if (w - left > minSize)
+        sprites.push({ left, top: band.top, right: w, bottom: band.bottom });
+    }
+
+    return sprites;
+  },
+
+  /**
+   * Remove the grey background from an RGBA buffer, producing transparent pixels.
+   * Uses edge-connected flood fill so interior grey areas are preserved.
+   */
+  removeBackground(imageData, w, h, opts = {}) {
+    const threshold = opts.threshold || this.BG_THRESHOLD;
+    const feather = opts.feather || this.FEATHER;
+    const data = new Uint8ClampedArray(imageData.data);
+
+    // Sample border pixels to find background colors
+    const bgColors = [];
+    const step = 4;
+    const samplePixel = (x, y) => {
+      const i = (y * w + x) * 4;
+      return [data[i], data[i+1], data[i+2]];
+    };
+    const colorDist = (a, b) => Math.sqrt((a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2);
+
+    for (let x = 0; x < w; x += step) {
+      for (const y of [0, 1, h-2, h-1]) {
+        const c = samplePixel(x, y);
+        let isNew = true;
+        for (const bg of bgColors) { if (colorDist(c, bg) < 26) { isNew = false; break; } }
+        if (isNew && bgColors.length < 4) bgColors.push(c);
+      }
+    }
+    for (let y = 0; y < h; y += step) {
+      for (const x of [0, 1, w-2, w-1]) {
+        const c = samplePixel(x, y);
+        let isNew = true;
+        for (const bg of bgColors) { if (colorDist(c, bg) < 26) { isNew = false; break; } }
+        if (isNew && bgColors.length < 4) bgColors.push(c);
+      }
+    }
+
+    // Pass 1: mark bg-like pixels as transparent (with feathering)
+    const alpha = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const r = data[i*4], g = data[i*4+1], b = data[i*4+2];
+      let minDist = Infinity;
+      for (const bg of bgColors) {
+        const d = colorDist([r, g, b], bg);
+        if (d < minDist) minDist = d;
+      }
+      if (minDist < threshold) {
+        data[i*4+3] = 0;
+        alpha[i] = 0;
+      } else if (minDist < threshold + feather) {
+        const a = Math.round(((minDist - threshold) / feather) * 255);
+        data[i*4+3] = a;
+        alpha[i] = a;
+      } else {
+        alpha[i] = data[i*4+3];
+      }
+    }
+
+    // Pass 2: flood fill from edges to only remove connected background
+    const FILL_CUTOFF = 200;
+    const visited = new Uint8Array(w * h);
+    const queue = [];
+
+    for (let x = 0; x < w; x++) {
+      if (alpha[x] < FILL_CUTOFF) { visited[x] = 1; queue.push(x); }
+      const bot = (h-1) * w + x;
+      if (alpha[bot] < FILL_CUTOFF) { visited[bot] = 1; queue.push(bot); }
+    }
+    for (let y = 0; y < h; y++) {
+      const left = y * w;
+      if (alpha[left] < FILL_CUTOFF) { visited[left] = 1; queue.push(left); }
+      const right = y * w + w - 1;
+      if (alpha[right] < FILL_CUTOFF) { visited[right] = 1; queue.push(right); }
+    }
+
+    while (queue.length > 0) {
+      const pos = queue.shift();
+      const px = pos % w, py = Math.floor(pos / w);
+      for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        const nx = px+dx, ny = py+dy;
+        if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+        const np = ny * w + nx;
+        if (visited[np]) continue;
+        if (alpha[np] < FILL_CUTOFF) { visited[np] = 1; queue.push(np); }
+      }
+    }
+
+    // Restore alpha for interior transparent pixels not connected to edges
+    for (let i = 0; i < w * h; i++) {
+      if (alpha[i] < FILL_CUTOFF && !visited[i]) data[i*4+3] = 255;
+    }
+
+    return new ImageData(data, w, h);
+  },
+
+  /**
+   * Full pipeline: load image → detect sprites → remove bg from each → export clean PNGs.
+   * Returns array of { index, width, height, dataUrl } for each cleaned frame.
+   */
+  async processSheet(url, label, opts = {}) {
+    const status = document.getElementById('status');
+    const preview = document.getElementById('preview');
+    preview.innerHTML = '';
+
+    status.textContent = `Loading ${label}...`;
+    const { img, ctx, width: w, height: h } = await this.loadImage(url);
+
+    // Detect sprite regions (or use provided grid)
+    let sprites;
+    if (opts.grid) {
+      const { cols, rows } = opts.grid;
+      const cellW = Math.floor(w / cols);
+      const cellH = Math.floor(h / rows);
+      sprites = [];
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++)
+          sprites.push({ left: c*cellW, top: r*cellH, right: (c+1)*cellW, bottom: (r+1)*cellH });
+    } else if (opts.sprites) {
+      sprites = opts.sprites;
+    } else {
+      status.textContent = `Detecting sprites in ${label}...`;
+      sprites = this.detectSprites(ctx, w, h, opts);
+    }
+
+    status.textContent = `${label}: ${sprites.length} sprites found. Cleaning backgrounds...`;
+
+    // Draw detection boxes on display canvas
+    const displayCanvas = document.getElementById('canvas');
+    displayCanvas.width = w;
+    displayCanvas.height = h;
+    const displayCtx = displayCanvas.getContext('2d');
+    displayCtx.drawImage(img, 0, 0);
+    displayCtx.strokeStyle = '#0f0';
+    displayCtx.lineWidth = 3;
+    sprites.forEach((s, i) => {
+      displayCtx.strokeRect(s.left, s.top, s.right-s.left, s.bottom-s.top);
+      displayCtx.fillStyle = '#0f0';
+      displayCtx.font = '28px monospace';
+      displayCtx.fillText('#' + i, s.left + 6, s.top + 30);
+    });
+
+    // Extract and clean each frame
+    const frames = [];
+    for (let i = 0; i < sprites.length; i++) {
+      const s = sprites[i];
+      const fw = s.right - s.left;
+      const fh = s.bottom - s.top;
+
+      // Extract region
+      const fc = document.createElement('canvas');
+      fc.width = fw;
+      fc.height = fh;
+      const fctx = fc.getContext('2d');
+      fctx.drawImage(img, s.left, s.top, fw, fh, 0, 0, fw, fh);
+
+      // Remove background
+      const srcData = fctx.getImageData(0, 0, fw, fh);
+      const cleanData = this.removeBackground(srcData, fw, fh, opts);
+      fctx.putImageData(cleanData, 0, 0);
+
+      const dataUrl = fc.toDataURL('image/png');
+      frames.push({ index: i, width: fw, height: fh, dataUrl, bbox: s });
+
+      // Show preview
+      const thumb = document.createElement('div');
+      thumb.style.cssText = 'text-align:center;background:#111;padding:4px;border-radius:4px';
+      thumb.innerHTML = `<img src="${dataUrl}" style="max-height:120px;image-rendering:pixelated"><br><small>#${i} ${fw}x${fh}</small>`;
+      preview.appendChild(thumb);
+
+      status.textContent = `${label}: cleaned frame ${i+1}/${sprites.length}`;
+    }
+
+    status.textContent = `${label}: ${frames.length} clean frames ready.`;
+    window._lastFrames = frames;
+    window._lastLabel = label;
+    return frames;
+  },
+
+  /**
+   * Save cleaned frames to disk via fetch POST to a local save endpoint,
+   * or return base64 data for Playwright to write via Node.
+   */
+  getFrameData() {
+    if (!window._lastFrames) return [];
+    return window._lastFrames.map(f => ({
+      index: f.index,
+      width: f.width,
+      height: f.height,
+      base64: f.dataUrl.replace(/^data:image\/png;base64,/, ''),
+    }));
+  },
+};
+
+document.getElementById('status').textContent = 'Ready. Call _pipeline.processSheet(url, label, opts) from Playwright.';
+</script>
+</body>
+</html>

@@ -41,13 +41,13 @@ export class SaveManager {
 
   static createDefault(): SaveData {
     return {
-      roomId: 'entrance',
-      spawnX: 100,
-      spawnY: 300,
+      roomId: 'alley-1',
+      spawnX: 96,
+      spawnY: 528,
       hp: 5,
       maxHP: 5,
       abilities: { wallJump: false, doubleJump: false, dash: false },
-      visitedRooms: ['entrance'],
+      visitedRooms: ['alley-1'],
       collectedItems: [],
       defeatedBosses: [],
       timestamp: Date.now(),

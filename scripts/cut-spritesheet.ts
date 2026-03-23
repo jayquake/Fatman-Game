@@ -11,6 +11,7 @@ interface CliOptions {
   padding: number;
   alphaThreshold: number;
   minAreaRatio: number;
+  transparent: boolean;
 }
 
 interface Region {
@@ -41,7 +42,7 @@ interface Manifest {
 function parseArgs(argv: string[]): CliOptions {
   if (!argv[0]) {
     throw new Error(
-      'Usage: npx tsx scripts/cut-spritesheet.ts <input-image> [--output-dir <dir>] [--action <name>] [--padding <n>] [--alpha-threshold <n>] [--min-area-ratio <n>]',
+      'Usage: npx tsx scripts/cut-spritesheet.ts <input-image> [--output-dir <dir>] [--action <name>] [--padding <n>] [--alpha-threshold <n>] [--min-area-ratio <n>] [--transparent]',
     );
   }
 
@@ -56,10 +57,13 @@ function parseArgs(argv: string[]): CliOptions {
   let padding = 8;
   let alphaThreshold = 18;
   let minAreaRatio = 0.0012;
+  let transparent = false;
 
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--output-dir' && argv[i + 1]) {
+    if (arg === '--transparent') {
+      transparent = true;
+    } else if (arg === '--output-dir' && argv[i + 1]) {
       outputDir = argv[i + 1];
       i += 1;
     } else if (arg.startsWith('--output-dir=')) {
@@ -102,6 +106,7 @@ function parseArgs(argv: string[]): CliOptions {
     padding: Math.round(padding),
     alphaThreshold: Math.round(alphaThreshold),
     minAreaRatio,
+    transparent,
   };
 }
 
@@ -364,7 +369,21 @@ async function run(): Promise<void> {
   fs.mkdirSync(outAbs, { recursive: true });
 
   const srcBuf = fs.readFileSync(inputAbs);
-  const { data, width, height } = await removeBackground(srcBuf);
+  let data: Buffer;
+  let width: number;
+  let height: number;
+  if (opts.transparent) {
+    const image = sharp(srcBuf);
+    const meta = await image.metadata();
+    width = meta.width!;
+    height = meta.height!;
+    data = await image.ensureAlpha().raw().toBuffer();
+  } else {
+    const bg = await removeBackground(srcBuf);
+    data = bg.data;
+    width = bg.width;
+    height = bg.height;
+  }
   const regions = detectRegions(data, width, height, opts.alphaThreshold, opts.minAreaRatio);
   if (regions.length === 0) {
     throw new Error('No sprite regions detected. Try lowering --alpha-threshold or --min-area-ratio.');

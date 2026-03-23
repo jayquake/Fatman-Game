@@ -1,0 +1,180 @@
+{
+  "sourceFile": "fatmanSprites/Fatman-Sprites/Walk.png",
+  "action": "walk",
+  "width": 1584,
+  "height": 672,
+  "frameCount": 12,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_00.png",
+      "bbox": {
+        "left": 30,
+        "top": 41,
+        "right": 286,
+        "bottom": 321
+      },
+      "size": {
+        "width": 273,
+        "height": 297
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_01.png",
+      "bbox": {
+        "left": 318,
+        "top": 41,
+        "right": 526,
+        "bottom": 321
+      },
+      "size": {
+        "width": 225,
+        "height": 297
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_02.png",
+      "bbox": {
+        "left": 554,
+        "top": 41,
+        "right": 782,
+        "bottom": 321
+      },
+      "size": {
+        "width": 245,
+        "height": 297
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_03.png",
+      "bbox": {
+        "left": 797,
+        "top": 41,
+        "right": 1046,
+        "bottom": 320
+      },
+      "size": {
+        "width": 266,
+        "height": 296
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_04.png",
+      "bbox": {
+        "left": 1065,
+        "top": 41,
+        "right": 1277,
+        "bottom": 321
+      },
+      "size": {
+        "width": 229,
+        "height": 297
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_05.png",
+      "bbox": {
+        "left": 1303,
+        "top": 41,
+        "right": 1554,
+        "bottom": 321
+      },
+      "size": {
+        "width": 268,
+        "height": 297
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_06.png",
+      "bbox": {
+        "left": 31,
+        "top": 363,
+        "right": 287,
+        "bottom": 637
+      },
+      "size": {
+        "width": 273,
+        "height": 291
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_07.png",
+      "bbox": {
+        "left": 312,
+        "top": 361,
+        "right": 521,
+        "bottom": 637
+      },
+      "size": {
+        "width": 226,
+        "height": 293
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_08.png",
+      "bbox": {
+        "left": 548,
+        "top": 363,
+        "right": 777,
+        "bottom": 637
+      },
+      "size": {
+        "width": 246,
+        "height": 291
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_09.png",
+      "bbox": {
+        "left": 794,
+        "top": 362,
+        "right": 1015,
+        "bottom": 637
+      },
+      "size": {
+        "width": 238,
+        "height": 292
+      }
+    },
+    {
+      "index": 10,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_10.png",
+      "bbox": {
+        "left": 1034,
+        "top": 362,
+        "right": 1280,
+        "bottom": 637
+      },
+      "size": {
+        "width": 263,
+        "height": 292
+      }
+    },
+    {
+      "index": 11,
+      "file": "fatmanSprites/cut/new-walk/frames/frame_11.png",
+      "bbox": {
+        "left": 1304,
+        "top": 361,
+        "right": 1553,
+        "bottom": 636
+      },
+      "size": {
+        "width": 266,
+        "height": 292
+      }
+    }
+  ]
+}

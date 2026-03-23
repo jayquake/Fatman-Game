@@ -1,0 +1,110 @@
+{
+  "sourceFile": "fatmanSprites/Fatman-Sprites/BellyBounce.png",
+  "action": "belly-bounce",
+  "width": 1584,
+  "height": 672,
+  "frameCount": 7,
+  "alphaThreshold": 100,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_00.png",
+      "bbox": {
+        "left": 12,
+        "top": 57,
+        "right": 266,
+        "bottom": 328
+      },
+      "size": {
+        "width": 271,
+        "height": 288
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_01.png",
+      "bbox": {
+        "left": 286,
+        "top": 100,
+        "right": 470,
+        "bottom": 326
+      },
+      "size": {
+        "width": 201,
+        "height": 243
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_02.png",
+      "bbox": {
+        "left": 486,
+        "top": 89,
+        "right": 740,
+        "bottom": 523
+      },
+      "size": {
+        "width": 271,
+        "height": 451
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_03.png",
+      "bbox": {
+        "left": 748,
+        "top": 28,
+        "right": 980,
+        "bottom": 602
+      },
+      "size": {
+        "width": 249,
+        "height": 591
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_04.png",
+      "bbox": {
+        "left": 925,
+        "top": 120,
+        "right": 1216,
+        "bottom": 643
+      },
+      "size": {
+        "width": 308,
+        "height": 540
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_05.png",
+      "bbox": {
+        "left": 1165,
+        "top": 22,
+        "right": 1384,
+        "bottom": 378
+      },
+      "size": {
+        "width": 236,
+        "height": 373
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/new-belly-bounce/frames/frame_06.png",
+      "bbox": {
+        "left": 1356,
+        "top": 56,
+        "right": 1553,
+        "bottom": 384
+      },
+      "size": {
+        "width": 214,
+        "height": 345
+      }
+    }
+  ]
+}

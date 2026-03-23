@@ -1,0 +1,54 @@
+{
+  "sourceFile": "Peanut Man battle/Peanut Man battle_Gemini 3 (Nano Banana Pro)_01/Peanut Man battle_Gemini 3 (Nano Banana Pro)_0003.png",
+  "action": "seq-01-img0003",
+  "width": 1408,
+  "height": 768,
+  "frameCount": 3,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/peanut-man/seq-01-img0003/frames/frame_00.png",
+      "bbox": {
+        "left": 120,
+        "top": 0,
+        "right": 1407,
+        "bottom": 767
+      },
+      "size": {
+        "width": 1296,
+        "height": 768
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/peanut-man/seq-01-img0003/frames/frame_01.png",
+      "bbox": {
+        "left": 0,
+        "top": 175,
+        "right": 80,
+        "bottom": 457
+      },
+      "size": {
+        "width": 89,
+        "height": 299
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/peanut-man/seq-01-img0003/frames/frame_02.png",
+      "bbox": {
+        "left": 1254,
+        "top": 679,
+        "right": 1407,
+        "bottom": 767
+      },
+      "size": {
+        "width": 162,
+        "height": 97
+      }
+    }
+  ]
+}

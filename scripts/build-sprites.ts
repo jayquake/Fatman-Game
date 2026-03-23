@@ -7,23 +7,27 @@ const OUT = path.join(ROOT, 'public', 'assets', 'sprites');
 const GENERATED_ROOT = path.join(ROOT, 'generatedSprites');
 
 // Runtime-locked sprite spec for Phaser.
-const FRAME_SIZE = 128;
+const FRAME_SIZE = 160;
 const ANCHOR_X = Math.floor(FRAME_SIZE / 2);
-const ANCHOR_Y = 112;
+const ANCHOR_Y = 140;
 
 type ActionName =
   | 'idle'
   | 'run'
-  | 'rush'
   | 'jump'
-  | 'double-jump'
   | 'walk'
-  | 'skid'
-  | 'climb'
   | 'attack'
   | 'breakdance-combo'
+  | 'belly-bounce'
+  | 'dash'
+  | 'skid'
   | 'crouch'
-  | 'crawl';
+  | 'crawl'
+  | 'wall-slide'
+  | 'double-jump'
+  | 'fall'
+  | 'hurt'
+  | 'dead';
 
 interface ActionSpec {
   name: ActionName;
@@ -34,69 +38,84 @@ interface ActionSpec {
   fallbackFiles: string[];
   frameRate: number;
   repeat: number;
+  frameWidth?: number;
+  /** Scale by width only — height grows to fit. Use for airborne actions (jump, bounce). */
+  scaleByWidth?: boolean;
 }
 
-const LEGACY_FALLBACKS = {
-  idle: Array.from({ length: 17 }, (_, i) => path.join(ROOT, 'Idle', `FatmanIdle${i}.png`)),
-  run: [
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman run frame 1', '3_01', 'Copy of Fatman Character Sprites_Fatman run frame 1', '3_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman run frame 2', '3_01', 'Copy of Fatman Character Sprites_Fatman run frame 2', '3_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman run frame 3', '3_01', 'Copy of Fatman Character Sprites_Fatman run frame 3', '3_0001.png'),
-  ],
-  walk: [
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman walk fram 1', '3_01', 'Copy of Fatman Character Sprites_Fatman walk fram 1', '3_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman walk fram 2', '3_01', 'Copy of Fatman Character Sprites_Fatman walk fram 2', '3_0001.png'),
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman walk fram 3', '3_01', 'Copy of Fatman Character Sprites_Fatman walk fram 3', '3_0001.png'),
-  ],
-  skid: [
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman skid frame 1', '2_01', 'Copy of Fatman Character Sprites_Fatman skid frame 1', '2_0002.png'),
-    path.join(ROOT, 'fatmanSprites', 'Copy of Fatman Character Sprites_Fatman skid frame 2', '2_01', 'Copy of Fatman Character Sprites_Fatman skid frame 2', '2_0001.png'),
-  ],
-};
+interface BatchResult {
+  frames: Buffer[];
+  frameHeight: number;
+}
 
 const NEW_FATMAN_PRIMARY = {
-  idle: Array.from({ length: 8 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'idle', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  idle: Array.from({ length: 10 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-idle', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
-  run: Array.from({ length: 9 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'run', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  run: Array.from({ length: 10 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-run', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
-  jump: Array.from({ length: 8 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  jump: Array.from({ length: 12 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  walk: Array.from({ length: 12 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-walk', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  attack: Array.from({ length: 7 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-attack', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  breakdanceCombo: Array.from({ length: 10 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-breakdance-windmill', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  bellyBounce: Array.from({ length: 7 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-belly-bounce', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  dash: Array.from({ length: 16 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-dash', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  skid: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-skid', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  crouch: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-crouch', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  crawl: Array.from({ length: 16 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-crawl', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  ),
+  wallSlide: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-wall-slide', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
   doubleJump: Array.from({ length: 8 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'double-jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-double-jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
-  rush: Array.from({ length: 10 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'rush-jump', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  fall: Array.from({ length: 8 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-fall', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
-  skid: Array.from({ length: 3 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'skid', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  hurt: Array.from({ length: 4 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-hurt', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
-  attack: Array.from({ length: 5 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'attack', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
-  ),
-  breakdanceCombo: Array.from({ length: 12 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'breakdance-combo', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
-  ),
-  crouch: Array.from({ length: 3 }, (_, i) =>
-    path.join(ROOT, 'fatmanSprites', 'cut', 'crouch', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
+  dead: Array.from({ length: 16 }, (_, i) =>
+    path.join(ROOT, 'fatmanSprites', 'cut', 'new-dead', 'aligned-frames', `frame_${String(i).padStart(2, '0')}.png`),
   ),
 };
 
 const ACTIONS: ActionSpec[] = [
-  { name: 'idle', targetFrames: 8, hasTransparentBg: true, generatedDir: 'idle', primaryFiles: NEW_FATMAN_PRIMARY.idle, fallbackFiles: LEGACY_FALLBACKS.idle, frameRate: 8, repeat: -1 },
-  { name: 'run', targetFrames: 9, hasTransparentBg: true, generatedDir: 'run', primaryFiles: NEW_FATMAN_PRIMARY.run, fallbackFiles: LEGACY_FALLBACKS.run, frameRate: 12, repeat: -1 },
-  { name: 'rush', targetFrames: 10, hasTransparentBg: true, generatedDir: 'run', primaryFiles: NEW_FATMAN_PRIMARY.rush, fallbackFiles: NEW_FATMAN_PRIMARY.run, frameRate: 14, repeat: -1 },
-  { name: 'jump', targetFrames: 8, hasTransparentBg: true, generatedDir: 'jump', primaryFiles: NEW_FATMAN_PRIMARY.jump, fallbackFiles: [...LEGACY_FALLBACKS.run, LEGACY_FALLBACKS.idle[0]], frameRate: 10, repeat: 0 },
-  { name: 'double-jump', targetFrames: 8, hasTransparentBg: true, generatedDir: 'jump', primaryFiles: NEW_FATMAN_PRIMARY.doubleJump, fallbackFiles: NEW_FATMAN_PRIMARY.jump, frameRate: 10, repeat: 0 },
-  { name: 'walk', targetFrames: 6, hasTransparentBg: false, generatedDir: 'walk', fallbackFiles: [...LEGACY_FALLBACKS.walk, ...NEW_FATMAN_PRIMARY.run, ...LEGACY_FALLBACKS.run], frameRate: 8, repeat: -1 },
-  { name: 'skid', targetFrames: 3, hasTransparentBg: true, generatedDir: 'skid', primaryFiles: NEW_FATMAN_PRIMARY.skid, fallbackFiles: [...LEGACY_FALLBACKS.skid, ...NEW_FATMAN_PRIMARY.run, ...LEGACY_FALLBACKS.run], frameRate: 8, repeat: 0 },
-  { name: 'climb', targetFrames: 4, hasTransparentBg: false, generatedDir: 'climb', fallbackFiles: [...NEW_FATMAN_PRIMARY.jump, ...NEW_FATMAN_PRIMARY.run], frameRate: 8, repeat: -1 },
-  { name: 'attack', targetFrames: 5, hasTransparentBg: true, generatedDir: 'attack', primaryFiles: NEW_FATMAN_PRIMARY.attack, fallbackFiles: [...NEW_FATMAN_PRIMARY.run, ...NEW_FATMAN_PRIMARY.jump], frameRate: 11, repeat: 0 },
-  { name: 'breakdance-combo', targetFrames: 12, hasTransparentBg: true, generatedDir: 'attack', primaryFiles: NEW_FATMAN_PRIMARY.breakdanceCombo, fallbackFiles: NEW_FATMAN_PRIMARY.attack, frameRate: 11, repeat: 0 },
-  { name: 'crouch', targetFrames: 3, hasTransparentBg: true, generatedDir: 'crouch', primaryFiles: NEW_FATMAN_PRIMARY.crouch, fallbackFiles: [NEW_FATMAN_PRIMARY.idle[0], ...NEW_FATMAN_PRIMARY.run], frameRate: 6, repeat: -1 },
-  { name: 'crawl', targetFrames: 4, hasTransparentBg: false, generatedDir: 'crawl', fallbackFiles: [...NEW_FATMAN_PRIMARY.run, ...NEW_FATMAN_PRIMARY.jump], frameRate: 8, repeat: -1 },
+  { name: 'idle', targetFrames: 10, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.idle, fallbackFiles: [], frameRate: 4, repeat: -1 },
+  { name: 'run', targetFrames: 10, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.run, fallbackFiles: [], frameRate: 12, repeat: -1 },
+  { name: 'jump', targetFrames: 12, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.jump, fallbackFiles: [], frameRate: 10, repeat: 0, scaleByWidth: true },
+  { name: 'walk', targetFrames: 12, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.walk, fallbackFiles: [], frameRate: 8, repeat: -1 },
+  { name: 'attack', targetFrames: 7, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.attack, fallbackFiles: [], frameRate: 11, repeat: 0, frameWidth: 320 },
+  { name: 'breakdance-combo', targetFrames: 10, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.breakdanceCombo, fallbackFiles: [], frameRate: 11, repeat: 0 },
+  { name: 'belly-bounce', targetFrames: 7, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.bellyBounce, fallbackFiles: [], frameRate: 10, repeat: 0, scaleByWidth: true },
+  { name: 'dash', targetFrames: 16, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.dash, fallbackFiles: [], frameRate: 14, repeat: 0 },
+  { name: 'skid', targetFrames: 8, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.skid, fallbackFiles: [], frameRate: 10, repeat: 0 },
+  { name: 'crouch', targetFrames: 8, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.crouch, fallbackFiles: [], frameRate: 8, repeat: 0 },
+  { name: 'crawl', targetFrames: 16, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.crawl, fallbackFiles: [], frameRate: 6, repeat: -1 },
+  { name: 'wall-slide', targetFrames: 8, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.wallSlide, fallbackFiles: [], frameRate: 6, repeat: -1 },
+  { name: 'double-jump', targetFrames: 8, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.doubleJump, fallbackFiles: [], frameRate: 12, repeat: 0, scaleByWidth: true },
+  { name: 'fall', targetFrames: 8, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.fall, fallbackFiles: [], frameRate: 8, repeat: -1, scaleByWidth: true },
+  { name: 'hurt', targetFrames: 4, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.hurt, fallbackFiles: [], frameRate: 12, repeat: 0 },
+  { name: 'dead', targetFrames: 16, hasTransparentBg: true, primaryFiles: NEW_FATMAN_PRIMARY.dead, fallbackFiles: [], frameRate: 8, repeat: 0 },
 ];
 
 interface EnemyVariant {
@@ -109,7 +128,7 @@ interface EnemyVariant {
 }
 
 interface EnemyCutSource {
-  name: 'runner' | 'spitter' | 'shield-guard' | 'mine-bug';
+  name: 'runner' | 'spitter' | 'shield-guard' | 'mine-bug' | 'lackey';
   frameSize: number;
   targetFrames: number;
   fitScale: number;
@@ -152,6 +171,14 @@ const ENEMY_CUT_SOURCES: EnemyCutSource[] = [
     targetFrames: 17,
     fitScale: 0.95,
     framesDir: path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-mine-bug', 'aligned-frames'),
+  },
+  {
+    name: 'lackey',
+    frameSize: 90,
+    targetFrames: 12,
+    fitScale: 0.9,
+    framesDir: path.join(ROOT, 'fatmanSprites', 'cut', 'enemy-lackey', 'aligned-frames'),
+    skipFrames: [9, 11],
   },
 ];
 
@@ -279,7 +306,7 @@ async function normalizeToAnchoredFrame(input: Buffer): Promise<Buffer> {
   const height = meta.height ?? FRAME_SIZE;
 
   const maxW = FRAME_SIZE - 12;
-  const maxH = FRAME_SIZE - 8;
+  const maxH = ANCHOR_Y - 12;
   let normalized = trimmedBuffer;
   let finalW = width;
   let finalH = height;
@@ -340,143 +367,98 @@ async function processFrame(filePath: string, hasTransparentBg: boolean): Promis
   return normalizeToAnchoredFrame(buf);
 }
 
-interface BBox { left: number; top: number; right: number; bottom: number; }
-
-async function findTrimBounds(buf: Buffer): Promise<BBox> {
-  const { width, height } = await sharp(buf).metadata() as { width: number; height: number };
-  const raw = await sharp(buf).ensureAlpha().raw().toBuffer();
-
-  const ALPHA_THRESHOLD = 40;
-  let minX = width, minY = height, maxX = 0, maxY = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const a = raw[(y * width + x) * 4 + 3];
-      if (a > ALPHA_THRESHOLD) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  if (maxX < minX) return { left: 0, top: 0, right: width, bottom: height };
-  return { left: minX, top: minY, right: maxX + 1, bottom: maxY + 1 };
-}
-
 async function processFramesBatch(
   files: string[],
   hasTransparentBg: boolean,
-): Promise<Buffer[]> {
+  frameW: number = FRAME_SIZE,
+  scaleByWidth: boolean = false,
+): Promise<BatchResult> {
   if (files.length <= 1) {
     const results: Buffer[] = [];
     for (const f of files) results.push(await processFrame(f, hasTransparentBg));
-    return results;
+    return { frames: results, frameHeight: FRAME_SIZE };
   }
+
+  const anchorX = Math.floor(frameW / 2);
+  const anchorY = ANCHOR_Y;
 
   const transparentBuffers: Buffer[] = [];
   for (const f of files) {
     transparentBuffers.push(await ensureTransparentBg(f, hasTransparentBg));
   }
 
-  const allBounds: BBox[] = [];
+  const trimmedBuffers: Buffer[] = [];
+  const trimmedMetas: { width: number; height: number }[] = [];
   for (const buf of transparentBuffers) {
-    allBounds.push(await findTrimBounds(buf));
+    const tb = await sharp(buf).trim().png().toBuffer();
+    const m = await sharp(tb).metadata();
+    trimmedBuffers.push(tb);
+    trimmedMetas.push({ width: m.width ?? 1, height: m.height ?? 1 });
   }
 
-  // Filter out frames with broken/incomplete background removal.
-  // Sort bounds by area, take the tightest half, then use their union.
-  const firstMeta = await sharp(transparentBuffers[0]).metadata();
-  const imgW = firstMeta.width ?? 1024;
-  const imgH = firstMeta.height ?? 1024;
+  const refW = Math.max(...trimmedMetas.map(m => m.width));
+  const refH = Math.max(...trimmedMetas.map(m => m.height));
 
-  const boundsWithArea = allBounds.map((b) => ({
-    ...b,
-    area: (b.right - b.left) * (b.bottom - b.top),
-  }));
-  boundsWithArea.sort((a, b) => a.area - b.area);
+  const maxW = frameW - 12;
+  const maxH = anchorY - 12;
+  const scale = scaleByWidth
+    ? Math.min(1, maxW / refW)
+    : Math.min(1, maxW / refW, maxH / refH);
 
-  const medianArea = boundsWithArea[Math.floor(boundsWithArea.length / 2)].area;
-  const maxAllowedArea = Math.min(medianArea * 2, imgW * imgH * 0.5);
-
-  const cleanBounds = boundsWithArea.filter((b) => b.area <= maxAllowedArea);
-  const refBounds = cleanBounds.length > 0 ? cleanBounds : boundsWithArea;
-
-  let unionLeft = Infinity, unionTop = Infinity, unionRight = 0, unionBottom = 0;
-  for (const bbox of refBounds) {
-    if (bbox.left < unionLeft) unionLeft = bbox.left;
-    if (bbox.top < unionTop) unionTop = bbox.top;
-    if (bbox.right > unionRight) unionRight = bbox.right;
-    if (bbox.bottom > unionBottom) unionBottom = bbox.bottom;
-  }
-
-  // Add padding around the union to catch slight overflows from non-reference frames
-  const PAD = 10;
-  unionLeft = Math.max(0, unionLeft - PAD);
-  unionTop = Math.max(0, unionTop - PAD);
-  unionRight = Math.min(imgW, unionRight + PAD);
-  unionBottom = Math.min(imgH, unionBottom + PAD);
-
-  const cropW = unionRight - unionLeft;
-  const cropH = unionBottom - unionTop;
-  if (cropW <= 0 || cropH <= 0) {
-    const results: Buffer[] = [];
-    for (const buf of transparentBuffers) results.push(await normalizeToAnchoredFrame(buf));
-    return results;
-  }
-
-  const maxW = FRAME_SIZE - 12;
-  const maxH = FRAME_SIZE - 8;
-  const scale = Math.min(1, maxW / cropW, maxH / cropH);
-  const scaledW = Math.round(cropW * scale);
-  const scaledH = Math.round(cropH * scale);
-  const placeLeft = Math.max(0, Math.round(ANCHOR_X - scaledW / 2));
-  const placeTop = Math.max(0, Math.round(ANCHOR_Y - scaledH));
+  const maxScaledH = Math.ceil(refH * scale);
+  const frameH = scaleByWidth
+    ? Math.max(FRAME_SIZE, maxScaledH + 20)
+    : FRAME_SIZE;
+  const footY = frameH - (FRAME_SIZE - anchorY);
 
   console.log(
-    `    clean frames: ${cleanBounds.length}/${allBounds.length}, ` +
-    `crop: [${unionLeft},${unionTop}]->[${unionRight},${unionBottom}] ${cropW}x${cropH} ` +
-    `-> ${scaledW}x${scaledH}, scale=${scale.toFixed(3)}`
+    `    batch: ${files.length} frames, body ref ${refW}x${refH}, scale=${scale.toFixed(3)}${scaleByWidth ? ` (width-only, frameH=${frameH})` : ''}, cell ${frameW}x${frameH}`
   );
 
   const results: Buffer[] = [];
-  for (const buf of transparentBuffers) {
-    const cropped = await sharp(buf)
-      .extract({ left: unionLeft, top: unionTop, width: cropW, height: cropH })
-      .resize(scaledW, scaledH, { fit: 'fill' })
-      .png()
-      .toBuffer();
+  for (let i = 0; i < trimmedBuffers.length; i++) {
+    const tw = trimmedMetas[i].width;
+    const th = trimmedMetas[i].height;
+    const scaledW = Math.max(1, Math.round(tw * scale));
+    const scaledH = Math.max(1, Math.round(th * scale));
+
+    let resized = trimmedBuffers[i];
+    if (scale < 1) {
+      resized = await sharp(trimmedBuffers[i])
+        .resize(scaledW, scaledH, { fit: 'fill' })
+        .png()
+        .toBuffer();
+    }
+
+    const compLeft = Math.max(0, Math.round(anchorX - scaledW / 2));
+    const compTop = Math.max(0, Math.round(footY - scaledH));
 
     const frame = await sharp({
       create: {
-        width: FRAME_SIZE,
-        height: FRAME_SIZE,
+        width: frameW,
+        height: frameH,
         channels: 4,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       },
     })
-      .composite([{ input: cropped, left: placeLeft, top: placeTop }])
+      .composite([{ input: resized, left: compLeft, top: compTop }])
       .png()
       .toBuffer();
 
     results.push(frame);
   }
 
-  return results;
+  return { frames: results, frameHeight: frameH };
 }
 
 const PHASE_ORDER: Record<string, string[]> = {
   attack: ['windup', 'strike', 'recovery'],
   'breakdance-combo': ['windup', 'strike', 'recovery'],
-  climb: ['enter', 'loop', 'exit'],
-  crawl: ['start', 'loop', 'stop'],
-  crouch: ['enter', 'hold', 'exit'],
-  'double-jump': ['takeoff', 'ascent', 'apex', 'fall', 'land'],
   idle: ['loop'],
   jump: ['takeoff', 'ascent', 'apex', 'fall', 'land'],
-  rush: ['start', 'loop', 'stop'],
   run: ['start', 'loop', 'stop'],
   walk: ['loop'],
-  skid: ['enter', 'hold', 'exit'],
+  'belly-bounce': ['tuck', 'drop', 'impact', 'bounce', 'recovery'],
 };
 
 function listGeneratedPngs(folderPath: string, actionName?: string): string[] {
@@ -516,19 +498,23 @@ function cycleToLength<T>(items: T[], target: number): T[] {
 async function buildSpriteSheet(
   frames: Buffer[],
   outputPath: string,
-  frameSize: number
+  frameSize: number,
+  frameWidth?: number,
+  frameHeight?: number,
 ): Promise<void> {
-  const sheetWidth = frameSize * frames.length;
+  const cellW = frameWidth ?? frameSize;
+  const cellH = frameHeight ?? frameSize;
+  const sheetWidth = cellW * frames.length;
   const composites = frames.map((buf, i) => ({
     input: buf,
-    left: i * frameSize,
+    left: i * cellW,
     top: 0,
   }));
 
   await sharp({
     create: {
       width: sheetWidth,
-      height: frameSize,
+      height: cellH,
       channels: 4 as const,
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     },
@@ -537,7 +523,7 @@ async function buildSpriteSheet(
     .png()
     .toFile(outputPath);
 
-  console.log(`  -> ${path.basename(outputPath)} (${frames.length} frames, ${sheetWidth}x${frameSize})`);
+  console.log(`  -> ${path.basename(outputPath)} (${frames.length} frames, ${sheetWidth}x${cellH})`);
 }
 
 async function generateEnemyVariant(
@@ -773,6 +759,8 @@ async function main() {
   console.log('Processing player animations...');
   const selectionData: Record<string, { source: 'fatman' | 'generated' | 'fallback'; files: string[] }> = {};
 
+  // Resolve files for each action first
+  const resolvedActions: { action: ActionSpec; files: string[]; sourceType: string }[] = [];
   for (const action of ACTIONS) {
     const primaryFiles = (action.primaryFiles ?? []).filter((f) => fs.existsSync(f));
     const generatedFiles = action.generatedDir
@@ -799,22 +787,35 @@ async function main() {
     }
 
     const selectedFiles = sourceType === 'fatman' ? chosen : cycleToLength(chosen, action.targetFrames);
+    resolvedActions.push({ action, files: selectedFiles, sourceType });
     selectionData[action.name] = {
-      source: sourceType,
+      source: sourceType as any,
       files: selectedFiles.map((file) => path.relative(ROOT, file)),
     };
+  }
 
+  const computedHeights: Record<string, number> = {};
+
+  for (const { action, files: selectedFiles, sourceType } of resolvedActions) {
     console.log(`  ${action.name}: processing ${selectedFiles.length} frames (${sourceType})...`);
-    let frames: Buffer[] = [];
+    let result: BatchResult = { frames: [], frameHeight: FRAME_SIZE };
     try {
-      frames = await processFramesBatch(selectedFiles, action.hasTransparentBg);
+      result = await processFramesBatch(selectedFiles, action.hasTransparentBg, action.frameWidth, action.scaleByWidth);
     } catch (err) {
       console.log(`    WARN: batch failed for ${action.name}: ${err}`);
     }
 
-    if (frames.length > 0) {
+    if (result.frames.length > 0) {
       const outPath = path.join(OUT, `fatman-${action.name}.png`);
-      await buildSpriteSheet(frames, outPath, FRAME_SIZE);
+      await buildSpriteSheet(result.frames, outPath, FRAME_SIZE, action.frameWidth, result.frameHeight);
+      computedHeights[action.name] = result.frameHeight;
+    }
+  }
+
+  if (Object.values(computedHeights).some(h => h !== FRAME_SIZE)) {
+    console.log('\n  Frame heights for BootScene:');
+    for (const [name, h] of Object.entries(computedHeights)) {
+      if (h !== FRAME_SIZE) console.log(`    fatman-${name}: frameHeight=${h}`);
     }
   }
 
@@ -858,12 +859,13 @@ async function main() {
   for (const action of ACTIONS) {
     const sheetPath = path.join(OUT, `fatman-${action.name}.png`);
     if (!fs.existsSync(sheetPath)) continue;
+    const cellW = action.frameWidth ?? FRAME_SIZE;
     const meta = await sharp(sheetPath).metadata();
-    const numFrames = Math.round(meta.width! / FRAME_SIZE);
+    const numFrames = Math.round(meta.width! / cellW);
     for (let i = 0; i < numFrames; i++) {
       atlasData.frames[`${action.name}_${i}`] = {
-        frame: { x: i * FRAME_SIZE, y: 0, w: FRAME_SIZE, h: FRAME_SIZE },
-        sourceSize: { w: FRAME_SIZE, h: FRAME_SIZE },
+        frame: { x: i * cellW, y: 0, w: cellW, h: FRAME_SIZE },
+        sourceSize: { w: cellW, h: FRAME_SIZE },
       };
     }
   }

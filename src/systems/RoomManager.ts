@@ -51,6 +51,14 @@ export interface RoomDecoration {
   flipX?: boolean;
 }
 
+export interface RoomLightSource {
+  x: number;
+  y: number;
+  radius: number;
+  color: number;
+  intensity: number;
+}
+
 export interface RoomDef {
   id: string;
   width: number;
@@ -67,6 +75,10 @@ export interface RoomDef {
   bgLayers?: ParallaxConfig;
   tileTheme?: TileTheme;
   decorations?: RoomDecoration[];
+  imageSpanning?: boolean;
+  groundLineY?: number;
+  playerScale?: number;
+  lightSources?: RoomLightSource[];
 }
 
 export interface RoomTilemapData {
@@ -143,17 +155,231 @@ function addPlatform(grid: number[][], row: number, startCol: number, endCol: nu
 export function buildRooms(): RoomDef[] {
   const rooms: RoomDef[] = [];
 
-  // Room 1: Entrance Hall - "The Lonesome Foyer"
+  // --- Alley Starting Rooms (New Beginnings) ---
+
+  const alley1 = createRoom('alley-1', 64, 19, (g) => {
+    setWalls(g, false, true, true, false);
+    addPlatform(g, 17, 0, 63);
+  }, {
+    gridX: -5, gridY: 2,
+    bgColor: 0x0d1117,
+    bgLayers: { far: 'bg-alley-1-far', mid: 'bg-alley-1-mid', near: 'bg-alley-1-near' },
+    tileTheme: { platform: 'tile-street', spike: 'tile-broken-glass' },
+    imageSpanning: true,
+    groundLineY: 544,
+    playerScale: 1.5,
+    doors: [{
+      x: 63 * TILE_SIZE, y: 14 * TILE_SIZE,
+      width: TILE_SIZE, height: 3 * TILE_SIZE,
+      targetRoom: 'alley-2', targetX: 50, targetY: 15 * TILE_SIZE,
+    }],
+    savePoint: { x: 3 * TILE_SIZE, y: 16 * TILE_SIZE },
+    enemies: [],
+    lightSources: [
+      { x: 5 * TILE_SIZE, y: 8 * TILE_SIZE, radius: 120, color: 0xffdd88, intensity: 0.25 },
+      { x: 22 * TILE_SIZE, y: 6 * TILE_SIZE, radius: 80, color: 0xffcc66, intensity: 0.2 },
+      { x: 45 * TILE_SIZE, y: 10 * TILE_SIZE, radius: 100, color: 0xffeebb, intensity: 0.22 },
+    ],
+    decorations: [
+      { type: 'prop-streetlamp', x: 5 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 2 },
+      { type: 'prop-trash-can', x: 12 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-rain-puddle', x: 20 * TILE_SIZE, y: 17 * TILE_SIZE, depth: -2 },
+      { type: 'prop-jazz-poster', x: 2 * TILE_SIZE, y: 10 * TILE_SIZE, depth: -1 },
+      { type: 'prop-window-glow', x: 22 * TILE_SIZE, y: 6 * TILE_SIZE, depth: -1, scale: 0.9 },
+      { type: 'prop-hanging-sign', x: 38 * TILE_SIZE, y: 7 * TILE_SIZE, depth: -1 },
+    ],
+  });
+  rooms.push(alley1);
+
+  const alley2 = createRoom('alley-2', 64, 19, (g) => {
+    setWalls(g, false, true, true, false);
+    addPlatform(g, 17, 0, 63);
+  }, {
+    gridX: -4, gridY: 2,
+    bgColor: 0x0d1117,
+    bgLayers: { far: 'bg-alley-2-far', mid: 'bg-alley-2-mid', near: 'bg-alley-2-near' },
+    tileTheme: { platform: 'tile-street', spike: 'tile-broken-glass' },
+    imageSpanning: true,
+    groundLineY: 544,
+    playerScale: 1.5,
+    doors: [
+      {
+        x: 0, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-1', targetX: 62 * TILE_SIZE, targetY: 15 * TILE_SIZE,
+      },
+      {
+        x: 63 * TILE_SIZE, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-3', targetX: 50, targetY: 15 * TILE_SIZE,
+      },
+    ],
+    enemies: [
+      { type: 'grunt', x: 35 * TILE_SIZE, y: 16 * TILE_SIZE },
+    ],
+    lightSources: [
+      { x: 10 * TILE_SIZE, y: 7 * TILE_SIZE, radius: 100, color: 0xffdd88, intensity: 0.22 },
+      { x: 40 * TILE_SIZE, y: 9 * TILE_SIZE, radius: 90, color: 0xffcc66, intensity: 0.2 },
+      { x: 55 * TILE_SIZE, y: 6 * TILE_SIZE, radius: 80, color: 0xffeebb, intensity: 0.18 },
+    ],
+    decorations: [
+      { type: 'prop-streetlamp', x: 10 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 2 },
+      { type: 'prop-trash-can', x: 25 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-rain-puddle', x: 42 * TILE_SIZE, y: 17 * TILE_SIZE, depth: -2 },
+      { type: 'prop-window-glow', x: 40 * TILE_SIZE, y: 8 * TILE_SIZE, depth: -1 },
+      { type: 'prop-jazz-poster', x: 18 * TILE_SIZE, y: 9 * TILE_SIZE, depth: -1 },
+    ],
+  });
+  rooms.push(alley2);
+
+  const alley3 = createRoom('alley-3', 64, 19, (g) => {
+    setWalls(g, false, true, true, false);
+    addPlatform(g, 17, 0, 63);
+  }, {
+    gridX: -3, gridY: 2,
+    bgColor: 0x0d1117,
+    bgLayers: { far: 'bg-alley-3-far', mid: 'bg-alley-3-mid', near: 'bg-alley-3-near' },
+    tileTheme: { platform: 'tile-street', spike: 'tile-broken-glass' },
+    imageSpanning: true,
+    groundLineY: 544,
+    playerScale: 1.5,
+    doors: [
+      {
+        x: 0, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-2', targetX: 62 * TILE_SIZE, targetY: 15 * TILE_SIZE,
+      },
+      {
+        x: 63 * TILE_SIZE, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-4', targetX: 50, targetY: 15 * TILE_SIZE,
+      },
+    ],
+    enemies: [
+      { type: 'grunt', x: 25 * TILE_SIZE, y: 16 * TILE_SIZE },
+      { type: 'grunt', x: 45 * TILE_SIZE, y: 16 * TILE_SIZE },
+    ],
+    lightSources: [
+      { x: 8 * TILE_SIZE, y: 8 * TILE_SIZE, radius: 110, color: 0xffdd88, intensity: 0.24 },
+      { x: 32 * TILE_SIZE, y: 7 * TILE_SIZE, radius: 90, color: 0xeeddaa, intensity: 0.2 },
+      { x: 56 * TILE_SIZE, y: 9 * TILE_SIZE, radius: 100, color: 0xffcc66, intensity: 0.22 },
+    ],
+    decorations: [
+      { type: 'prop-streetlamp', x: 8 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 2 },
+      { type: 'prop-park-bench', x: 20 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-trash-can', x: 38 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-rain-puddle', x: 50 * TILE_SIZE, y: 17 * TILE_SIZE, depth: -2 },
+      { type: 'prop-window-glow', x: 32 * TILE_SIZE, y: 7 * TILE_SIZE, depth: -1, scale: 0.85 },
+      { type: 'prop-hanging-sign', x: 56 * TILE_SIZE, y: 6 * TILE_SIZE, depth: -1, flipX: true },
+    ],
+  });
+  rooms.push(alley3);
+
+  const alley4 = createRoom('alley-4', 64, 19, (g) => {
+    setWalls(g, false, true, true, false);
+    addPlatform(g, 17, 0, 63);
+  }, {
+    gridX: -2, gridY: 2,
+    bgColor: 0x0d1117,
+    bgLayers: { far: 'bg-alley-4-far', mid: 'bg-alley-4-mid', near: 'bg-alley-4-near' },
+    tileTheme: { platform: 'tile-street', spike: 'tile-broken-glass' },
+    imageSpanning: true,
+    groundLineY: 544,
+    playerScale: 1.5,
+    doors: [
+      {
+        x: 0, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-3', targetX: 62 * TILE_SIZE, targetY: 15 * TILE_SIZE,
+      },
+      {
+        x: 63 * TILE_SIZE, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-5', targetX: 50, targetY: 15 * TILE_SIZE,
+      },
+    ],
+    enemies: [
+      { type: 'grunt', x: 15 * TILE_SIZE, y: 16 * TILE_SIZE },
+      { type: 'runner', x: 40 * TILE_SIZE, y: 16 * TILE_SIZE },
+      { type: 'lackey', x: 55 * TILE_SIZE, y: 16 * TILE_SIZE },
+    ],
+    lightSources: [
+      { x: 12 * TILE_SIZE, y: 6 * TILE_SIZE, radius: 100, color: 0xffdd88, intensity: 0.22 },
+      { x: 35 * TILE_SIZE, y: 8 * TILE_SIZE, radius: 80, color: 0xffcc66, intensity: 0.18 },
+      { x: 52 * TILE_SIZE, y: 7 * TILE_SIZE, radius: 110, color: 0xffeebb, intensity: 0.24 },
+    ],
+    decorations: [
+      { type: 'prop-streetlamp', x: 12 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 2 },
+      { type: 'prop-streetlamp', x: 52 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 2, flipX: true },
+      { type: 'prop-trash-can', x: 28 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-rain-puddle', x: 35 * TILE_SIZE, y: 17 * TILE_SIZE, depth: -2 },
+      { type: 'prop-jazz-poster', x: 5 * TILE_SIZE, y: 9 * TILE_SIZE, depth: -1 },
+      { type: 'prop-window-glow', x: 45 * TILE_SIZE, y: 7 * TILE_SIZE, depth: -1 },
+    ],
+  });
+  rooms.push(alley4);
+
+  const alley5 = createRoom('alley-5', 64, 19, (g) => {
+    setWalls(g, false, true, true, false);
+    addPlatform(g, 17, 0, 63);
+  }, {
+    gridX: -1, gridY: 2,
+    bgColor: 0x0d1117,
+    bgLayers: { far: 'bg-alley-5-far', mid: 'bg-alley-5-mid', near: 'bg-alley-5-near' },
+    tileTheme: { platform: 'tile-street', spike: 'tile-broken-glass' },
+    imageSpanning: true,
+    groundLineY: 544,
+    playerScale: 1.5,
+    doors: [
+      {
+        x: 0, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-4', targetX: 62 * TILE_SIZE, targetY: 15 * TILE_SIZE,
+      },
+      {
+        x: 63 * TILE_SIZE, y: 14 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'entrance', targetX: 50, targetY: 380,
+      },
+    ],
+    enemies: [
+      { type: 'grunt', x: 15 * TILE_SIZE, y: 16 * TILE_SIZE },
+      { type: 'runner', x: 30 * TILE_SIZE, y: 16 * TILE_SIZE },
+      { type: 'lackey', x: 42 * TILE_SIZE, y: 16 * TILE_SIZE },
+      { type: 'grunt', x: 50 * TILE_SIZE, y: 16 * TILE_SIZE },
+    ],
+    lightSources: [
+      { x: 6 * TILE_SIZE, y: 7 * TILE_SIZE, radius: 100, color: 0xffdd88, intensity: 0.22 },
+      { x: 28 * TILE_SIZE, y: 9 * TILE_SIZE, radius: 90, color: 0xeeddaa, intensity: 0.2 },
+      { x: 48 * TILE_SIZE, y: 6 * TILE_SIZE, radius: 110, color: 0xffcc66, intensity: 0.24 },
+      { x: 60 * TILE_SIZE, y: 8 * TILE_SIZE, radius: 80, color: 0xffeebb, intensity: 0.18 },
+    ],
+    decorations: [
+      { type: 'prop-streetlamp', x: 6 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 2 },
+      { type: 'prop-park-bench', x: 22 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-trash-can', x: 42 * TILE_SIZE, y: 16 * TILE_SIZE, depth: 3 },
+      { type: 'prop-rain-puddle', x: 28 * TILE_SIZE, y: 17 * TILE_SIZE, depth: -2 },
+      { type: 'prop-rain-puddle', x: 55 * TILE_SIZE, y: 17 * TILE_SIZE, depth: -2 },
+      { type: 'prop-window-glow', x: 48 * TILE_SIZE, y: 6 * TILE_SIZE, depth: -1, scale: 0.9 },
+      { type: 'prop-hanging-sign', x: 14 * TILE_SIZE, y: 7 * TILE_SIZE, depth: -1 },
+    ],
+  });
+  rooms.push(alley5);
+
+  // --- Original Rooms ---
+
+  // Entrance Hall - "The Lonesome Foyer"
   const entrance = createRoom('entrance', 30, 15, (g) => {
     setWalls(g);
     addPlatform(g, 12, 5, 10);
     addPlatform(g, 10, 14, 18);
     addPlatform(g, 8, 22, 26);
     g[11][29] = 0; g[12][29] = 0; g[13][29] = 0;
+    g[11][0] = 0; g[12][0] = 0; g[13][0] = 0;
   }, {
     gridX: 0, gridY: 2,
     bgColor: 0x1a1a2e,
-    bgLayers: { far: 'bg-entrance-far', mid: 'bg-entrance-mid', near: 'bg-entrance-near' },
+    bgLayers: { far: 'bg-entrance-static', mid: 'bg-entrance-static', near: 'bg-entrance-static' },
     tileTheme: { platform: 'tile-cobblestone', spike: 'tile-broken-glass' },
     decorations: [
       { type: 'prop-streetlamp', x: 4 * TILE_SIZE, y: 11 * TILE_SIZE, depth: 2 },
@@ -168,11 +394,18 @@ export function buildRooms(): RoomDef[] {
       { type: 'prop-rain-puddle', x: 15 * TILE_SIZE, y: 14 * TILE_SIZE, depth: -2 },
       { type: 'prop-drain-grate', x: 18 * TILE_SIZE, y: 14 * TILE_SIZE, depth: -2, scale: 0.9 },
     ],
-    doors: [{
-      x: 29 * TILE_SIZE, y: 11 * TILE_SIZE,
-      width: TILE_SIZE, height: 3 * TILE_SIZE,
-      targetRoom: 'corridor', targetX: 50, targetY: 380,
-    }],
+    doors: [
+      {
+        x: 0, y: 11 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'alley-5', targetX: 62 * TILE_SIZE, targetY: 15 * TILE_SIZE,
+      },
+      {
+        x: 29 * TILE_SIZE, y: 11 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'corridor', targetX: 50, targetY: 380,
+      },
+    ],
     savePoint: { x: 3 * TILE_SIZE, y: 13 * TILE_SIZE },
     enemies: [
       { type: 'grunt', x: 8 * TILE_SIZE, y: 11 * TILE_SIZE },
@@ -476,6 +709,11 @@ export function buildRooms(): RoomDef[] {
         width: TILE_SIZE, height: 3 * TILE_SIZE,
         targetRoom: 'secret', targetX: 18 * TILE_SIZE, targetY: 300,
       },
+      {
+        x: 21 * TILE_SIZE, y: 9 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'peanut-boss', targetX: 2 * TILE_SIZE, targetY: 12 * TILE_SIZE,
+      },
     ],
     enemies: [
       { type: 'runner', x: 6 * TILE_SIZE, y: 8 * TILE_SIZE },
@@ -491,6 +729,67 @@ export function buildRooms(): RoomDef[] {
     ],
   });
   rooms.push(final);
+
+  // Room 9: Peanut Man Boss Arena - "The Peanut Gallery"
+  const peanutBoss = createRoom('peanut-boss', 30, 14, (g) => {
+    setWalls(g);
+    addPlatform(g, 9, 8, 12);
+    addPlatform(g, 7, 18, 22);
+    addPlatform(g, 10, 24, 27);
+    g[11][0] = 0; g[12][0] = 0; g[13][0] = 0;
+  }, {
+    gridX: 4, gridY: 0,
+    bgColor: 0x1a0808,
+    bgLayers: { far: 'bg-boss-far', mid: 'bg-boss-mid', near: 'bg-boss-near' },
+    tileTheme: { platform: 'tile-dark-water', spike: 'tile-broken-glass' },
+    decorations: [
+      { type: 'prop-pillar', x: 5 * TILE_SIZE, y: 8 * TILE_SIZE, depth: -1 },
+      { type: 'prop-pillar', x: 15 * TILE_SIZE, y: 8 * TILE_SIZE, depth: -1 },
+      { type: 'prop-pillar', x: 25 * TILE_SIZE, y: 8 * TILE_SIZE, depth: -1 },
+      { type: 'prop-velvet-curtain', x: 1 * TILE_SIZE, y: 2 * TILE_SIZE, depth: -1 },
+      { type: 'prop-velvet-curtain', x: 29 * TILE_SIZE, y: 2 * TILE_SIZE, depth: -1, flipX: true },
+    ],
+    lightSources: [
+      { x: 15 * TILE_SIZE, y: 3 * TILE_SIZE, radius: 120, color: 0xff4422, intensity: 0.08 },
+      { x: 5 * TILE_SIZE, y: 5 * TILE_SIZE, radius: 80, color: 0xff6644, intensity: 0.05 },
+      { x: 25 * TILE_SIZE, y: 5 * TILE_SIZE, radius: 80, color: 0xff6644, intensity: 0.05 },
+    ],
+    doors: [
+      {
+        x: 0, y: 11 * TILE_SIZE,
+        width: TILE_SIZE, height: 3 * TILE_SIZE,
+        targetRoom: 'final', targetX: 20 * TILE_SIZE, targetY: 300,
+      },
+    ],
+    enemies: [],
+    savePoint: { x: 3 * TILE_SIZE, y: 12 * TILE_SIZE },
+  });
+  rooms.push(peanutBoss);
+
+  // Training Arena — flat ground, a couple platforms, no doors out.
+  // Used for combat testing and Playwright-driven evaluation.
+  const training = createRoom('training', 40, 15, (g) => {
+    setWalls(g);
+    addPlatform(g, 12, 2, 38);     // main ground
+    addPlatform(g, 9, 6, 10);      // left platform
+    addPlatform(g, 9, 18, 22);     // center platform
+    addPlatform(g, 9, 30, 34);     // right platform
+    addPlatform(g, 6, 14, 16);     // high center ledge
+  }, {
+    gridX: 99, gridY: 99,
+    bgColor: 0x111118,
+    bgLayers: { far: 'bg-alley-1-far', mid: 'bg-alley-1-mid', near: 'bg-alley-1-near' },
+    tileTheme: { platform: 'tile-street', spike: 'tile-broken-glass' },
+    groundLineY: 12 * TILE_SIZE,
+    doors: [],
+    enemies: [],
+    savePoint: { x: 4 * TILE_SIZE, y: 11 * TILE_SIZE },
+    lightSources: [
+      { x: 10 * TILE_SIZE, y: 4 * TILE_SIZE, radius: 200, color: 0xffffff, intensity: 0.15 },
+      { x: 30 * TILE_SIZE, y: 4 * TILE_SIZE, radius: 200, color: 0xffffff, intensity: 0.15 },
+    ],
+  });
+  rooms.push(training);
 
   return rooms;
 }

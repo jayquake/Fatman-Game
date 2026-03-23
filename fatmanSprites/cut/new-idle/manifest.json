@@ -1,0 +1,152 @@
+{
+  "sourceFile": "fatmanSprites/Fatman-Sprites/Idle.png",
+  "action": "idle",
+  "width": 1584,
+  "height": 672,
+  "frameCount": 10,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_00.png",
+      "bbox": {
+        "left": 38,
+        "top": 42,
+        "right": 264,
+        "bottom": 322
+      },
+      "size": {
+        "width": 243,
+        "height": 297
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_01.png",
+      "bbox": {
+        "left": 307,
+        "top": 39,
+        "right": 599,
+        "bottom": 322
+      },
+      "size": {
+        "width": 309,
+        "height": 300
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_02.png",
+      "bbox": {
+        "left": 636,
+        "top": 36,
+        "right": 949,
+        "bottom": 322
+      },
+      "size": {
+        "width": 330,
+        "height": 303
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_03.png",
+      "bbox": {
+        "left": 984,
+        "top": 37,
+        "right": 1289,
+        "bottom": 322
+      },
+      "size": {
+        "width": 322,
+        "height": 302
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_04.png",
+      "bbox": {
+        "left": 1329,
+        "top": 42,
+        "right": 1551,
+        "bottom": 322
+      },
+      "size": {
+        "width": 239,
+        "height": 297
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_05.png",
+      "bbox": {
+        "left": 37,
+        "top": 363,
+        "right": 268,
+        "bottom": 641
+      },
+      "size": {
+        "width": 248,
+        "height": 295
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_06.png",
+      "bbox": {
+        "left": 335,
+        "top": 364,
+        "right": 599,
+        "bottom": 641
+      },
+      "size": {
+        "width": 281,
+        "height": 294
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_07.png",
+      "bbox": {
+        "left": 695,
+        "top": 364,
+        "right": 942,
+        "bottom": 641
+      },
+      "size": {
+        "width": 264,
+        "height": 294
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_08.png",
+      "bbox": {
+        "left": 1003,
+        "top": 364,
+        "right": 1273,
+        "bottom": 641
+      },
+      "size": {
+        "width": 287,
+        "height": 294
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/new-idle/frames/frame_09.png",
+      "bbox": {
+        "left": 1322,
+        "top": 363,
+        "right": 1548,
+        "bottom": 641
+      },
+      "size": {
+        "width": 243,
+        "height": 295
+      }
+    }
+  ]
+}

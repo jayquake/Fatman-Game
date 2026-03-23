@@ -1,0 +1,110 @@
+{
+  "sourceFile": "fatmanSprites/Attack Sprites/Attack Sprites_0001.png",
+  "action": "rubber-jab-v1",
+  "width": 4096,
+  "height": 1738,
+  "frameCount": 7,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_00.png",
+      "bbox": {
+        "left": 101,
+        "top": 101,
+        "right": 750,
+        "bottom": 851
+      },
+      "size": {
+        "width": 666,
+        "height": 767
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_01.png",
+      "bbox": {
+        "left": 1015,
+        "top": 134,
+        "right": 1721,
+        "bottom": 850
+      },
+      "size": {
+        "width": 723,
+        "height": 733
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_02.png",
+      "bbox": {
+        "left": 1936,
+        "top": 101,
+        "right": 3463,
+        "bottom": 848
+      },
+      "size": {
+        "width": 1544,
+        "height": 764
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_03.png",
+      "bbox": {
+        "left": 33,
+        "top": 967,
+        "right": 1426,
+        "bottom": 1690
+      },
+      "size": {
+        "width": 1410,
+        "height": 740
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_04.png",
+      "bbox": {
+        "left": 1498,
+        "top": 969,
+        "right": 2453,
+        "bottom": 1687
+      },
+      "size": {
+        "width": 972,
+        "height": 735
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_05.png",
+      "bbox": {
+        "left": 2464,
+        "top": 972,
+        "right": 3363,
+        "bottom": 1686
+      },
+      "size": {
+        "width": 916,
+        "height": 731
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/rubber-jab-v1/frames/frame_06.png",
+      "bbox": {
+        "left": 3433,
+        "top": 958,
+        "right": 4040,
+        "bottom": 1690
+      },
+      "size": {
+        "width": 624,
+        "height": 749
+      }
+    }
+  ]
+}

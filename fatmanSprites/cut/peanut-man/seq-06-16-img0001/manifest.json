@@ -1,0 +1,222 @@
+{
+  "sourceFile": "Peanut Man battle/Peanut Man battle_Gemini 3 (Nano Banana Pro)_06/Peanut Man battle_Gemini 3 (Nano Banana Pro)_16/Peanut Man battle_Gemini 3 (Nano Banana Pro)_0001.png",
+  "action": "seq-06-16-img0001",
+  "width": 1264,
+  "height": 848,
+  "frameCount": 15,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_00.png",
+      "bbox": {
+        "left": 22,
+        "top": 27,
+        "right": 218,
+        "bottom": 271
+      },
+      "size": {
+        "width": 213,
+        "height": 261
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_01.png",
+      "bbox": {
+        "left": 269,
+        "top": 27,
+        "right": 479,
+        "bottom": 271
+      },
+      "size": {
+        "width": 227,
+        "height": 261
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_02.png",
+      "bbox": {
+        "left": 519,
+        "top": 27,
+        "right": 734,
+        "bottom": 273
+      },
+      "size": {
+        "width": 232,
+        "height": 263
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_03.png",
+      "bbox": {
+        "left": 767,
+        "top": 27,
+        "right": 990,
+        "bottom": 272
+      },
+      "size": {
+        "width": 240,
+        "height": 262
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_04.png",
+      "bbox": {
+        "left": 1022,
+        "top": 27,
+        "right": 1248,
+        "bottom": 278
+      },
+      "size": {
+        "width": 243,
+        "height": 268
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_05.png",
+      "bbox": {
+        "left": 13,
+        "top": 302,
+        "right": 236,
+        "bottom": 556
+      },
+      "size": {
+        "width": 240,
+        "height": 271
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_06.png",
+      "bbox": {
+        "left": 265,
+        "top": 302,
+        "right": 486,
+        "bottom": 555
+      },
+      "size": {
+        "width": 238,
+        "height": 270
+      }
+    },
+    {
+      "index": 7,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_07.png",
+      "bbox": {
+        "left": 514,
+        "top": 302,
+        "right": 726,
+        "bottom": 546
+      },
+      "size": {
+        "width": 229,
+        "height": 261
+      }
+    },
+    {
+      "index": 8,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_08.png",
+      "bbox": {
+        "left": 766,
+        "top": 302,
+        "right": 986,
+        "bottom": 548
+      },
+      "size": {
+        "width": 237,
+        "height": 263
+      }
+    },
+    {
+      "index": 9,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_09.png",
+      "bbox": {
+        "left": 1016,
+        "top": 302,
+        "right": 1242,
+        "bottom": 556
+      },
+      "size": {
+        "width": 243,
+        "height": 271
+      }
+    },
+    {
+      "index": 10,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_10.png",
+      "bbox": {
+        "left": 23,
+        "top": 587,
+        "right": 240,
+        "bottom": 832
+      },
+      "size": {
+        "width": 234,
+        "height": 262
+      }
+    },
+    {
+      "index": 11,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_11.png",
+      "bbox": {
+        "left": 268,
+        "top": 587,
+        "right": 485,
+        "bottom": 833
+      },
+      "size": {
+        "width": 234,
+        "height": 263
+      }
+    },
+    {
+      "index": 12,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_12.png",
+      "bbox": {
+        "left": 519,
+        "top": 587,
+        "right": 729,
+        "bottom": 825
+      },
+      "size": {
+        "width": 227,
+        "height": 255
+      }
+    },
+    {
+      "index": 13,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_13.png",
+      "bbox": {
+        "left": 765,
+        "top": 587,
+        "right": 980,
+        "bottom": 835
+      },
+      "size": {
+        "width": 232,
+        "height": 265
+      }
+    },
+    {
+      "index": 14,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-16-img0001/frames/frame_14.png",
+      "bbox": {
+        "left": 1013,
+        "top": 587,
+        "right": 1224,
+        "bottom": 825
+      },
+      "size": {
+        "width": 228,
+        "height": 255
+      }
+    }
+  ]
+}

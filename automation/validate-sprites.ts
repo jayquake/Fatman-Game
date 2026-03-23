@@ -66,10 +66,11 @@ const SCREENSHOTS_DIR = path.join(ROOT, 'screenshots', 'sprite-validation');
 const HTML_DIR = path.join(RECORDINGS_DIR, 'html');
 
 const SPRITE_SPECS: SpriteSpec[] = [
-  { name: 'fatman-idle', relativeFile: 'fatman-idle.png', frameWidth: 128, frameHeight: 128 },
-  { name: 'fatman-run', relativeFile: 'fatman-run.png', frameWidth: 128, frameHeight: 128 },
-  { name: 'fatman-jump', relativeFile: 'fatman-jump.png', frameWidth: 128, frameHeight: 128 },
-  { name: 'enemy-grunt', relativeFile: 'enemy-grunt.png', frameWidth: 90, frameHeight: 90, expectedFrames: 17 },
+  { name: 'fatman-idle', relativeFile: 'fatman-idle.png', frameWidth: 160, frameHeight: 160 },
+  { name: 'fatman-run', relativeFile: 'fatman-run.png', frameWidth: 160, frameHeight: 160 },
+  { name: 'fatman-jump', relativeFile: 'fatman-jump.png', frameWidth: 160, frameHeight: 215 },
+  { name: 'enemy-grunt-tracksuit', relativeFile: 'enemy-grunt-tracksuit.png', frameWidth: 160, frameHeight: 160, expectedFrames: 11 },
+  { name: 'enemy-grunt-street', relativeFile: 'enemy-grunt-street.png', frameWidth: 160, frameHeight: 160, expectedFrames: 9 },
   { name: 'enemy-floater', relativeFile: 'enemy-floater.png', frameWidth: 77, frameHeight: 77, expectedFrames: 17 },
   { name: 'enemy-boss', relativeFile: 'enemy-boss.png', frameWidth: 166, frameHeight: 166, expectedFrames: 17 },
   { name: 'enemy-runner', relativeFile: 'enemy-runner.png', frameWidth: 90, frameHeight: 90, expectedFrames: 17 },

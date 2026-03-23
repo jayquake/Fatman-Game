@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Peanut Man Sprite Sheets Preview</title>
+<style>
+body { background: #1a1a2e; color: #eee; font-family: monospace; margin: 16px; }
+h1 { color: #ffcc00; }
+.sheet { margin: 16px 0; padding: 12px; border: 1px solid #333; border-radius: 6px; }
+.sheet h2 { margin: 0 0 8px 0; color: #aaf; }
+.sheet img { image-rendering: pixelated; background: #2a2a3a; border: 1px solid #444; height: 200px; }
+.anim-box { display: inline-block; margin: 8px; text-align: center; }
+.anim-box canvas { border: 2px solid #555; background: #2a2a3a; image-rendering: pixelated; }
+.anim-box p { margin: 4px 0; font-size: 12px; }
+</style></head><body>
+<h1>Peanut Man Boss - Built Sprite Sheets</h1>
+<p>Each row shows a sprite sheet. Below each sheet is an animated preview.</p>
+
+<script>
+const sheets = [
+  { name: 'idle', file: 'peanut-man-idle.png', frames: 8, fps: 4 },
+  { name: 'walk', file: 'peanut-man-walk.png', frames: 6, fps: 8 },
+  { name: 'shoot', file: 'peanut-man-shoot.png', frames: 6, fps: 8 },
+  { name: 'jump', file: 'peanut-man-jump.png', frames: 5, fps: 6 },
+  { name: 'stomp', file: 'peanut-man-stomp.png', frames: 5, fps: 6 },
+  { name: 'hurt', file: 'peanut-man-hurt.png', frames: 4, fps: 6 },
+  { name: 'death', file: 'peanut-man-death.png', frames: 8, fps: 6 },
+  { name: 'all', file: 'peanut-man-all.png', frames: 17, fps: 6 },
+];
+
+for (const sheet of sheets) {
+  const div = document.createElement('div');
+  div.className = 'sheet';
+  div.innerHTML = `<h2>${sheet.name} (${sheet.frames} frames)</h2>`;
+
+  const img = new Image();
+  img.src = `public/assets/sprites/${sheet.file}`;
+  div.appendChild(img);
+
+  const animBox = document.createElement('div');
+  animBox.className = 'anim-box';
+  const canvas = document.createElement('canvas');
+  canvas.width = 200; canvas.height = 200;
+  canvas.style.width = '200px'; canvas.style.height = '200px';
+  animBox.appendChild(canvas);
+  animBox.innerHTML += `<p>Animated @ ${sheet.fps} fps</p>`;
+  div.appendChild(animBox);
+
+  document.body.appendChild(div);
+
+  img.onload = () => {
+    const ctx = canvas.getContext('2d');
+    const frameW = 200;
+    let frameIdx = 0;
+    setInterval(() => {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, 200, 200);
+      ctx.drawImage(img, frameIdx * frameW, 0, frameW, 200, 0, 0, 200, 200);
+      frameIdx = (frameIdx + 1) % sheet.frames;
+    }, 1000 / sheet.fps);
+  };
+}
+</script>
+</body></html>

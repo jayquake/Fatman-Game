@@ -1,0 +1,110 @@
+{
+  "sourceFile": "fatmanSprites/Fatman-Sprites/LongPunch.png",
+  "action": "attack",
+  "width": 1584,
+  "height": 672,
+  "frameCount": 7,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_00.png",
+      "bbox": {
+        "left": 38,
+        "top": 42,
+        "right": 264,
+        "bottom": 322
+      },
+      "size": {
+        "width": 243,
+        "height": 297
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_01.png",
+      "bbox": {
+        "left": 327,
+        "top": 49,
+        "right": 561,
+        "bottom": 322
+      },
+      "size": {
+        "width": 251,
+        "height": 290
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_02.png",
+      "bbox": {
+        "left": 618,
+        "top": 41,
+        "right": 1026,
+        "bottom": 322
+      },
+      "size": {
+        "width": 425,
+        "height": 298
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_03.png",
+      "bbox": {
+        "left": 1045,
+        "top": 42,
+        "right": 1562,
+        "bottom": 322
+      },
+      "size": {
+        "width": 534,
+        "height": 297
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_04.png",
+      "bbox": {
+        "left": 69,
+        "top": 363,
+        "right": 568,
+        "bottom": 637
+      },
+      "size": {
+        "width": 516,
+        "height": 291
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_05.png",
+      "bbox": {
+        "left": 612,
+        "top": 364,
+        "right": 1025,
+        "bottom": 637
+      },
+      "size": {
+        "width": 430,
+        "height": 290
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/new-attack/frames/frame_06.png",
+      "bbox": {
+        "left": 1058,
+        "top": 362,
+        "right": 1295,
+        "bottom": 637
+      },
+      "size": {
+        "width": 254,
+        "height": 292
+      }
+    }
+  ]
+}

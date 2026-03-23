@@ -12,13 +12,17 @@
     "build:stages": "tsx scripts/build-stages.ts",
     "build:props": "tsx scripts/build-props.ts",
     "build:enemies": "tsx scripts/build-enemies.ts",
+    "build:grunts": "tsx scripts/build-grunts.ts",
     "build:resize-backgrounds": "tsx scripts/resize-backgrounds.ts",
     "build:style-placeholders": "tsx scripts/build-style-placeholders.ts",
     "generate:sprites": "tsx scripts/generate-sprites.ts",
     "play": "tsx automation/launch.ts",
     "record": "tsx automation/recorder.ts",
     "debug": "tsx automation/debug.ts",
-    "soak": "tsx automation/soak.ts"
+    "soak": "tsx automation/soak.ts",
+    "evaluate:stages": "tsx automation/evaluate-stages.ts",
+    "evaluate:gameplay": "tsx automation/gameplay-eval.ts",
+    "analyze:mesh": "tsx automation/analyze-visual-mesh.ts"
   },
   "dependencies": {
     "howler": "^2.2.4",

@@ -9,11 +9,15 @@ export interface PlayerAbilities {
 type PlayerState =
   | 'idle'
   | 'walk'
+  | 'run-start'
   | 'run'
+  | 'run-stop'
   | 'jump'
   | 'double-jump'
   | 'fall'
+  | 'crouch-enter'
   | 'crouch'
+  | 'crouch-exit'
   | 'crawl'
   | 'attack'
   | 'climb'
@@ -32,13 +36,28 @@ const WALL_JUMP_X = 250;
 const WALL_JUMP_Y = -350;
 const DASH_SPEED = 450;
 const DASH_DURATION = 180;
-const ATTACK_DURATION = 240;
+const ATTACK_DURATION = 650;
+const BELLY_BOUNCE_DURATION = 720;
 const ATTACK_COOLDOWN = 150;
 const COYOTE_TIME = 100;
 const JUMP_BUFFER_TIME = 120;
 const INVINCIBLE_DURATION = 1200;
 const KNOCKBACK_X = 200;
 const KNOCKBACK_Y = -200;
+const COMBO_DURATION = 920;
+const COMBO_COOLDOWN = 300;
+const DASH_CANCEL_WINDOW = 100;
+const MOMENTUM_THRESHOLD = 1000;
+const MOMENTUM_BONUS = 1.15;
+
+const ANIM_FRAME_INFO: Record<string, { originY: number; bodyOffsetY: number }> = {
+  'fatman-jump': { originY: 135 / 215, bodyOffsetY: 113 },
+  'fatman-belly-bounce': { originY: 281 / 361, bodyOffsetY: 259 },
+  'fatman-fall': { originY: 135 / 215, bodyOffsetY: 113 },
+  'fatman-double-jump': { originY: 135 / 215, bodyOffsetY: 113 },
+};
+const DEFAULT_ORIGIN_Y = 0.5;
+const DEFAULT_BODY_OFFSET_Y = 58;
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
@@ -67,6 +86,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private attackCooldown = 0;
   private runFxCooldown = 0;
   private lastGrounded = false;
+  private _attackId = 0;
+  private _airAttack = false;
+  comboStage = 0;
+  private comboBuffered = false;
+  private runDuration = 0;
+  private dashEndTimer = 0;
+  private preLandVelocityY = 0;
+  /** Canonical scale (used by squash/stretch so tweens always return to the true value). */
+  private baseScale = 0.56;
 
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keyZ!: Phaser.Input.Keyboard.Key;
@@ -78,9 +106,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.setScale(0.7);
+    this.setScale(0.56);
     this.body.setSize(60, 90);
-    this.body.setOffset(34, 30);
+    this.body.setOffset(50, 58);
     this.setCollideWorldBounds(false);
 
     this.cursors = scene.input.keyboard!.createCursorKeys();
@@ -89,6 +117,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.keyShift = scene.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
 
     this.play('fatman-idle');
+
+    this.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (anim: Phaser.Animations.Animation) => {
+      if (anim.key === 'fatman-run-start') this.state = 'run';
+      if (anim.key === 'fatman-run-stop') this.state = 'idle';
+    });
   }
 
   update(_time: number, delta: number): void {
@@ -129,15 +162,44 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.runFxCooldown > 0) {
       this.runFxCooldown = Math.max(0, this.runFxCooldown - delta);
     }
+    if (this.dashEndTimer > 0) {
+      this.dashEndTimer = Math.max(0, this.dashEndTimer - delta);
+    }
 
-    this.wasOnGround = this.body.onFloor();
+    const onGround = this.body.onFloor();
+    if (onGround && this.keyShift.isDown && Math.abs(this.body.velocity.x) > WALK_SPEED * 0.5) {
+      this.runDuration += delta;
+    } else if (onGround) {
+      this.runDuration = 0;
+    }
+    if (!onGround) {
+      this.preLandVelocityY = this.body.velocity.y;
+    }
+
+    this.wasOnGround = onGround;
   }
 
   private updateMovement(): void {
     if (this.state === 'hurt' || this.state === 'dead') return;
-    if (this.state === 'attack' && this.attackTimer > 0) return;
+    if (this.state === 'attack' && this.attackTimer > 0) {
+      if (Phaser.Input.Keyboard.JustDown(this.keyZ) && this.comboStage === 1) {
+        this.comboBuffered = true;
+      }
+      return;
+    }
     if (this.state === 'attack' && this.attackTimer <= 0) {
+      if (this.comboBuffered && this.comboStage === 1) {
+        this.comboStage = 2;
+        this.comboBuffered = false;
+        this._attackId++;
+        this.attackTimer = COMBO_DURATION;
+        this.attackCooldown = COMBO_COOLDOWN;
+        this.setVelocityX(this.body.velocity.x * 0.2);
+        this.emitComboSparks();
+        return;
+      }
       this.state = 'idle';
+      this.comboStage = 0;
     }
 
     if (this.state === 'dash' && this.dashTimer > 0) {
@@ -146,6 +208,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.state === 'dash' && this.dashTimer <= 0) {
       this.state = 'idle';
       this.body.setAllowGravity(true);
+      this.dashEndTimer = DASH_CANCEL_WINDOW;
     }
 
     const onGround = this.body.onFloor();
@@ -165,7 +228,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     const baseSpeed = running ? RUN_SPEED : WALK_SPEED;
-    const speed = crouching ? CRAWL_SPEED : baseSpeed;
+    let speed = crouching ? CRAWL_SPEED : baseSpeed;
+    if (this.runDuration > MOMENTUM_THRESHOLD && running && !crouching) {
+      speed *= MOMENTUM_BONUS;
+    }
+    if (!onGround && this.hasDoubleJumped) {
+      speed *= 1.1;
+    }
     if (left && !right) {
       if (this.state !== 'wall-slide') {
         if (onGround && this.facingRight && Math.abs(this.body.velocity.x) > RUN_SPEED * 0.5) {
@@ -191,7 +260,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
           this.setVelocityX(0);
         }
       } else {
-        this.setVelocityX(this.body.velocity.x * 0.95);
+        const airDrag = this.hasDoubleJumped ? 0.97 : 0.95;
+        this.setVelocityX(this.body.velocity.x * airDrag);
       }
     }
 
@@ -200,7 +270,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     if (wantsJump && canJump) {
       this.emitJumpTakeoffEffect();
-      this.setVelocityY(JUMP_VELOCITY);
+      this.stretch();
+      let jumpVel = JUMP_VELOCITY;
+      if (this.dashEndTimer > 0) {
+        jumpVel *= 1.25;
+        this.dashEndTimer = 0;
+      }
+      this.setVelocityY(jumpVel);
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.state = 'jump';
@@ -233,11 +309,19 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    if (attackPressed && onGround && this.attackCooldown <= 0 && !crouching) {
+    if (attackPressed && this.attackCooldown <= 0 && !crouching) {
       this.state = 'attack';
-      this.attackTimer = ATTACK_DURATION;
+      this._attackId++;
+      this._airAttack = !onGround;
+      this.comboStage = 1;
+      this.comboBuffered = false;
+      this.attackTimer = this._airAttack ? BELLY_BOUNCE_DURATION : ATTACK_DURATION;
       this.attackCooldown = ATTACK_COOLDOWN;
-      this.setVelocityX(this.body.velocity.x * 0.35);
+      if (onGround) {
+        this.setVelocityX(this.body.velocity.x * 0.35);
+      } else {
+        this.setVelocityY(Math.max(this.body.velocity.y, 80));
+      }
       return;
     }
 
@@ -250,15 +334,24 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         if (crouching) {
           if (Math.abs(this.body.velocity.x) > 15) {
             this.state = 'crawl';
+          } else if (this.state === 'idle' || this.state === 'walk') {
+            this.state = 'crouch-enter';
+          } else if (this.state === 'crouch-enter' || this.state === 'crouch') {
+            // hold crouch; enter completes via animation
+          } else if (this.state === 'crouch-exit') {
+            // let exit finish
           } else {
-            this.state = 'crouch';
+            this.state = 'crouch-enter';
           }
         } else if (Math.abs(this.body.velocity.x) < 10) {
-          this.state = 'idle';
+          if (this.state !== 'run-start' && this.state !== 'run-stop' && this.state !== 'crouch-enter' && this.state !== 'crouch-exit') this.state = 'idle';
         } else if (running && Math.abs(this.body.velocity.x) > WALK_SPEED * 0.5) {
-          this.state = 'run';
+          if (this.state === 'idle' || this.state === 'walk') this.state = 'run-start';
+          // run-start and run complete via animation; run stays run
         } else {
-          this.state = 'walk';
+          if (this.state === 'crouch' || this.state === 'crouch-enter') this.state = 'crouch-exit';
+          else if (this.state === 'run') this.state = 'run-stop';
+          else if (this.state !== 'run-start' && this.state !== 'run-stop' && this.state !== 'crouch-exit') this.state = 'walk';
         }
       } else {
         if (this.state === 'double-jump' && this.body.velocity.y < 0) {
@@ -286,14 +379,47 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     if (onGround && !this.lastGrounded) {
       this.emitLandingEffect();
+      this.squash();
+      if (this.preLandVelocityY > 200) {
+        this.setVelocityY(-40);
+      }
     }
 
-    if (onGround && (this.state === 'run' || vx > RUN_SPEED * 0.72) && this.runFxCooldown <= 0) {
+    if (onGround && (this.state === 'run' || this.state === 'run-start' || vx > RUN_SPEED * 0.72) && this.runFxCooldown <= 0) {
       this.emitRunDustEffect();
       this.runFxCooldown = 75;
     }
 
     this.lastGrounded = onGround;
+  }
+
+  setBaseScale(s: number): void {
+    this.baseScale = s;
+    this.setScale(s);
+  }
+
+  private squash(): void {
+    const bs = this.baseScale;
+    this.setScale(bs * 1.35, bs * 0.7);
+    this.scene.tweens.add({
+      targets: this,
+      scaleX: bs,
+      scaleY: bs,
+      duration: 200,
+      ease: 'Bounce.easeOut',
+    });
+  }
+
+  private stretch(): void {
+    const bs = this.baseScale;
+    this.setScale(bs * 0.85, bs * 1.15);
+    this.scene.tweens.add({
+      targets: this,
+      scaleX: bs,
+      scaleY: bs,
+      duration: 120,
+      ease: 'Quad.easeOut',
+    });
   }
 
   private emitRunDustEffect(): void {
@@ -409,6 +535,29 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  private emitComboSparks(): void {
+    for (let i = 0; i < 6; i++) {
+      const spark = this.scene.add.circle(
+        this.x + Phaser.Math.Between(-20, 20),
+        this.y + Phaser.Math.Between(20, 36),
+        Phaser.Math.Between(2, 4),
+        0xff6644,
+        0.9
+      );
+      this.scene.tweens.add({
+        targets: spark,
+        x: spark.x + Phaser.Math.Between(-30, 30),
+        y: spark.y - Phaser.Math.Between(10, 30),
+        alpha: 0,
+        scaleX: 0,
+        scaleY: 0,
+        duration: 300,
+        ease: 'Quad.easeOut',
+        onComplete: () => spark.destroy(),
+      });
+    }
+  }
+
   private emitDashEffect(): void {
     for (let i = 0; i < 4; i++) {
       const ghost = this.scene.add.sprite(this.x, this.y, 'fatman-idle');
@@ -433,44 +582,69 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       case 'walk':
         animKey = 'fatman-walk';
         break;
+      case 'run-start':
+        animKey = 'fatman-run-start';
+        break;
       case 'run':
-        animKey = 'fatman-run';
+        animKey = 'fatman-run-loop';
+        break;
+      case 'run-stop':
+        animKey = 'fatman-run-stop';
         break;
       case 'dash':
-        animKey = 'fatman-rush';
+        animKey = this.scene.anims.exists('fatman-dash') ? 'fatman-dash' : 'fatman-run-loop';
         break;
       case 'skid':
-        animKey = 'fatman-skid';
+        animKey = this.scene.anims.exists('fatman-skid') ? 'fatman-skid' : 'fatman-idle';
         break;
       case 'jump':
-      case 'fall':
         animKey = 'fatman-jump';
         break;
+      case 'fall':
+        animKey = this.scene.anims.exists('fatman-fall') ? 'fatman-fall' : 'fatman-jump';
+        break;
       case 'double-jump':
-        animKey = 'fatman-double-jump';
+        animKey = this.scene.anims.exists('fatman-double-jump') ? 'fatman-double-jump' : 'fatman-jump';
         break;
       case 'wall-slide':
       case 'climb':
-        animKey = 'fatman-climb';
+        animKey = this.scene.anims.exists('fatman-wall-slide') ? 'fatman-wall-slide' : 'fatman-jump';
         break;
       case 'attack':
-        animKey = 'fatman-attack';
+        if (this._airAttack) {
+          animKey = 'fatman-belly-bounce';
+        } else {
+          animKey = this.comboStage >= 2 ? 'fatman-breakdance-combo' : 'fatman-attack';
+        }
+        break;
+      case 'crouch-enter':
+        animKey = this.scene.anims.exists('fatman-crouch-enter') ? 'fatman-crouch-enter' : 'fatman-idle';
         break;
       case 'crouch':
-        animKey = 'fatman-crouch';
+        animKey = this.scene.anims.exists('fatman-crouch-hold') ? 'fatman-crouch-hold' : 'fatman-idle';
+        break;
+      case 'crouch-exit':
+        animKey = this.scene.anims.exists('fatman-crouch-exit') ? 'fatman-crouch-exit' : 'fatman-idle';
         break;
       case 'crawl':
-        animKey = 'fatman-crawl';
+        animKey = this.scene.anims.exists('fatman-crawl') ? 'fatman-crawl' : 'fatman-walk';
+        break;
+      case 'hurt':
+        animKey = this.scene.anims.exists('fatman-hurt') ? 'fatman-hurt' : 'fatman-idle';
+        break;
+      case 'dead':
+        animKey = this.scene.anims.exists('fatman-dead') ? 'fatman-dead' : 'fatman-idle';
         break;
       case 'idle':
-      case 'hurt':
-      case 'dead':
       default:
         animKey = 'fatman-idle';
     }
 
     if (this.anims.currentAnim?.key !== animKey) {
       this.play(animKey, true);
+      const info = ANIM_FRAME_INFO[animKey];
+      this.setOrigin(0.5, info ? info.originY : DEFAULT_ORIGIN_Y);
+      this.body.setOffset(50, info ? info.bodyOffsetY : DEFAULT_BODY_OFFSET_Y);
     }
   }
 
@@ -520,6 +694,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setTint(0xff0000);
     this.body.setAllowGravity(true);
 
+    const flash = this.scene.add.rectangle(
+      this.scene.cameras.main.scrollX + this.scene.cameras.main.width / 2,
+      this.scene.cameras.main.scrollY + this.scene.cameras.main.height / 2,
+      this.scene.cameras.main.width,
+      this.scene.cameras.main.height,
+      0xff0000, 0.3
+    );
+    flash.setScrollFactor(0);
+    flash.setDepth(100);
+    this.scene.tweens.add({
+      targets: flash,
+      alpha: 0,
+      duration: 400,
+      onComplete: () => flash.destroy(),
+    });
+
     this.scene.time.delayedCall(1500, () => {
       this.scene.events.emit('player-died');
     });
@@ -540,6 +730,25 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   unlockAbility(ability: keyof PlayerAbilities): void {
     this.abilities[ability] = true;
     this.scene.events.emit('ability-unlocked', ability);
+  }
+
+  get isAttacking(): boolean {
+    return this.state === 'attack';
+  }
+
+  get attackId(): number {
+    return this._attackId;
+  }
+
+  get attackDamage(): number {
+    return this.comboStage >= 2 ? 2 : 1;
+  }
+
+  get attackHitbox(): { forward: number; back: number; height: number } {
+    if (this.comboStage >= 2) {
+      return { forward: 60, back: 40, height: 45 };
+    }
+    return { forward: 55, back: 10, height: 40 };
   }
 
   get isInvincible(): boolean {

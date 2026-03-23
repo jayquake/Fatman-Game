@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Grunt Frame Preview</title>
+<style>
+  body { background: #222; color: #eee; font-family: monospace; padding: 20px; }
+  h2 { margin-top: 30px; }
+  .strip { display: flex; gap: 4px; flex-wrap: wrap; align-items: end; }
+  .frame-box { text-align: center; }
+  .frame-box img { border: 1px solid #555; background: repeating-conic-gradient(#333 0% 25%, #444 0% 50%) 50% / 16px 16px; image-rendering: pixelated; }
+  .frame-box span { display: block; font-size: 11px; color: #aaa; margin-top: 2px; }
+  .anim-box { margin: 10px 0; display: inline-block; border: 1px solid #666; padding: 8px; background: #181818; }
+  .anim-box canvas { image-rendering: pixelated; }
+  .label { font-size: 12px; color: #ffcc00; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<h1>Grunt Sprite Frame Preview</h1>
+
+<h2>Tracksuit Grunt (Grunt.png) — Individual Frames</h2>
+<div class="strip" id="tracksuit-frames"></div>
+
+<h3>Tracksuit Animations</h3>
+<div>
+  <div class="label">Walk (0-3)</div>
+  <div class="anim-box"><canvas id="ts-walk" width="256" height="256"></canvas></div>
+  <div class="label">Attack (4-9)</div>
+  <div class="anim-box"><canvas id="ts-attack" width="256" height="256"></canvas></div>
+  <div class="label">Hurt (10)</div>
+  <div class="anim-box"><canvas id="ts-hurt" width="256" height="256"></canvas></div>
+</div>
+
+<h2>Street Grunt (BigGruntStreet.png) — Individual Frames</h2>
+<div class="strip" id="street-frames"></div>
+
+<h3>Street Animations</h3>
+<div>
+  <div class="label">Walk (0-4)</div>
+  <div class="anim-box"><canvas id="st-walk" width="256" height="256"></canvas></div>
+  <div class="label">Idle (5-8)</div>
+  <div class="anim-box"><canvas id="st-idle" width="256" height="256"></canvas></div>
+</div>
+
+<script>
+const CELL = 128;
+
+function loadSheet(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function showFrames(containerId, img, count) {
+  const container = document.getElementById(containerId);
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('canvas');
+    c.width = CELL; c.height = CELL;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, i * CELL, 0, CELL, CELL, 0, 0, CELL, CELL);
+    const box = document.createElement('div');
+    box.className = 'frame-box';
+    const scaled = document.createElement('canvas');
+    scaled.width = 128; scaled.height = 128;
+    scaled.style.width = '128px'; scaled.style.height = '128px';
+    const sctx = scaled.getContext('2d');
+    sctx.drawImage(img, i * CELL, 0, CELL, CELL, 0, 0, 128, 128);
+    box.appendChild(scaled);
+    const label = document.createElement('span');
+    label.textContent = `#${i}`;
+    box.appendChild(label);
+    container.appendChild(box);
+  }
+}
+
+function animateCanvas(canvasId, img, startFrame, endFrame, fps) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  let frame = startFrame;
+  setInterval(() => {
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.drawImage(img, frame * CELL, 0, CELL, CELL, 0, 0, 256, 256);
+    frame++;
+    if (frame > endFrame) frame = startFrame;
+  }, 1000 / fps);
+}
+
+(async () => {
+  const tsImg = await loadSheet('../../public/assets/sprites/enemy-grunt-tracksuit.png');
+  showFrames('tracksuit-frames', tsImg, 11);
+  animateCanvas('ts-walk', tsImg, 0, 3, 8);
+  animateCanvas('ts-attack', tsImg, 4, 9, 11);
+  animateCanvas('ts-hurt', tsImg, 10, 10, 2);
+
+  const stImg = await loadSheet('../../public/assets/sprites/enemy-grunt-street.png');
+  showFrames('street-frames', stImg, 9);
+  animateCanvas('st-walk', stImg, 0, 4, 8);
+  animateCanvas('st-idle', stImg, 5, 8, 6);
+})();
+</script>
+</body>
+</html>

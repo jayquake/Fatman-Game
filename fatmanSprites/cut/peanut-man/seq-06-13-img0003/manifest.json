@@ -1,0 +1,110 @@
+{
+  "sourceFile": "Peanut Man battle/Peanut Man battle_Gemini 3 (Nano Banana Pro)_06/Peanut Man battle_Gemini 3 (Nano Banana Pro)_13/Peanut Man battle_Gemini 3 (Nano Banana Pro)_0003.png",
+  "action": "seq-06-13-img0003",
+  "width": 1264,
+  "height": 848,
+  "frameCount": 7,
+  "alphaThreshold": 18,
+  "minAreaRatio": 0.0012,
+  "padding": 8,
+  "frames": [
+    {
+      "index": 0,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_00.png",
+      "bbox": {
+        "left": 28,
+        "top": 41,
+        "right": 309,
+        "bottom": 391
+      },
+      "size": {
+        "width": 298,
+        "height": 367
+      }
+    },
+    {
+      "index": 1,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_01.png",
+      "bbox": {
+        "left": 341,
+        "top": 41,
+        "right": 622,
+        "bottom": 393
+      },
+      "size": {
+        "width": 298,
+        "height": 369
+      }
+    },
+    {
+      "index": 2,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_02.png",
+      "bbox": {
+        "left": 660,
+        "top": 42,
+        "right": 883,
+        "bottom": 380
+      },
+      "size": {
+        "width": 240,
+        "height": 355
+      }
+    },
+    {
+      "index": 3,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_03.png",
+      "bbox": {
+        "left": 917,
+        "top": 41,
+        "right": 1233,
+        "bottom": 381
+      },
+      "size": {
+        "width": 333,
+        "height": 357
+      }
+    },
+    {
+      "index": 4,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_04.png",
+      "bbox": {
+        "left": 51,
+        "top": 452,
+        "right": 352,
+        "bottom": 773
+      },
+      "size": {
+        "width": 318,
+        "height": 338
+      }
+    },
+    {
+      "index": 5,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_05.png",
+      "bbox": {
+        "left": 478,
+        "top": 447,
+        "right": 787,
+        "bottom": 769
+      },
+      "size": {
+        "width": 326,
+        "height": 339
+      }
+    },
+    {
+      "index": 6,
+      "file": "fatmanSprites/cut/peanut-man/seq-06-13-img0003/frames/frame_06.png",
+      "bbox": {
+        "left": 861,
+        "top": 451,
+        "right": 1168,
+        "bottom": 774
+      },
+      "size": {
+        "width": 324,
+        "height": 340
+      }
+    }
+  ]
+}

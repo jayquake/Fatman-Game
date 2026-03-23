@@ -6,6 +6,9 @@ export class UIScene extends Phaser.Scene {
   private roomLabel!: Phaser.GameObjects.Text;
   private roomBadge!: Phaser.GameObjects.Rectangle;
   private maxHP = 5;
+  private bossBarContainer?: Phaser.GameObjects.Container;
+  private bossBarFill?: Phaser.GameObjects.Rectangle;
+  private bossNameLabel?: Phaser.GameObjects.Text;
 
   constructor() {
     super({ key: 'UIScene' });
@@ -69,8 +72,26 @@ export class UIScene extends Phaser.Scene {
       this.activateAbilityIcon(ability);
     });
 
-    gameScene.events.on('room-changed', (roomId: string) => {
-      this.roomLabel.setText(roomId.toUpperCase());
+    gameScene.events.on('room-changed', (_roomId: string, displayName?: string) => {
+      this.roomLabel.setText((displayName ?? _roomId).toUpperCase());
+      this.hideBossBar();
+    });
+
+    gameScene.events.on('boss-fight-start', () => {
+      this.showBossBar('PEANUT MAN');
+    });
+
+    gameScene.events.on('boss-damaged', (hp: number, maxHP: number) => {
+      this.updateBossBar(hp, maxHP);
+    });
+
+    gameScene.events.on('boss-defeated', () => {
+      this.tweens.add({
+        targets: this.bossBarContainer,
+        alpha: 0,
+        duration: 800,
+        onComplete: () => this.hideBossBar(),
+      });
     });
   }
 
@@ -110,6 +131,74 @@ export class UIScene extends Phaser.Scene {
 
   private updateHearts(hp: number, maxHP: number): void {
     this.drawHearts(hp, maxHP);
+  }
+
+  private showBossBar(name: string): void {
+    this.hideBossBar();
+
+    const { width, height } = this.cameras.main;
+    const barWidth = width * 0.6;
+    const barHeight = 12;
+    const barX = width / 2;
+    const barY = height - 36;
+
+    const container = this.add.container(barX, barY);
+    container.setScrollFactor(0);
+    container.setDepth(100);
+    container.setAlpha(0);
+
+    const bg = this.add.rectangle(0, 0, barWidth + 4, barHeight + 4, 0x000000, 0.8);
+    bg.setStrokeStyle(1, 0x8a6040, 0.6);
+    container.add(bg);
+
+    const barBg = this.add.rectangle(0, 0, barWidth, barHeight, 0x331a0a, 1);
+    container.add(barBg);
+
+    const fill = this.add.rectangle(-barWidth / 2, 0, barWidth, barHeight, 0xcc3311, 1);
+    fill.setOrigin(0, 0.5);
+    container.add(fill);
+    this.bossBarFill = fill;
+
+    const nameLabel = this.add.text(0, -14, name.toUpperCase(), {
+      fontSize: '10px',
+      fontFamily: 'Impact, sans-serif',
+      color: '#ffcc88',
+      stroke: '#1a0a00',
+      strokeThickness: 2,
+      letterSpacing: 3,
+    }).setOrigin(0.5);
+    container.add(nameLabel);
+    this.bossNameLabel = nameLabel;
+
+    this.bossBarContainer = container;
+
+    this.tweens.add({
+      targets: container,
+      alpha: 1,
+      duration: 600,
+    });
+  }
+
+  private hideBossBar(): void {
+    if (this.bossBarContainer) {
+      this.bossBarContainer.destroy();
+      this.bossBarContainer = undefined;
+      this.bossBarFill = undefined;
+      this.bossNameLabel = undefined;
+    }
+  }
+
+  private updateBossBar(hp: number, maxHP: number): void {
+    if (!this.bossBarFill) return;
+    const barWidth = this.cameras.main.width * 0.6;
+    const pct = Math.max(0, hp / maxHP);
+    this.bossBarFill.width = barWidth * pct;
+
+    if (pct <= 0.25) {
+      this.bossBarFill.setFillStyle(0xff2200);
+    } else if (pct <= 0.5) {
+      this.bossBarFill.setFillStyle(0xff6622);
+    }
   }
 
   private activateAbilityIcon(ability: string): void {

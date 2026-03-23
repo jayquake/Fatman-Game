@@ -1,0 +1,433 @@
+{
+  "peanutMan": [
+    {
+      "name": "seq-02-img0001",
+      "frameCount": 15,
+      "width": 209,
+      "height": 265
+    },
+    {
+      "name": "seq-02-img0003",
+      "frameCount": 12,
+      "width": 236,
+      "height": 302
+    },
+    {
+      "name": "seq-02-img01",
+      "frameCount": 15,
+      "width": 209,
+      "height": 265
+    },
+    {
+      "name": "seq-03-img0002",
+      "frameCount": 12,
+      "width": 243,
+      "height": 302
+    },
+    {
+      "name": "seq-04-img0001",
+      "frameCount": 15,
+      "width": 238,
+      "height": 267
+    },
+    {
+      "name": "seq-04-img0004",
+      "frameCount": 12,
+      "width": 243,
+      "height": 302
+    },
+    {
+      "name": "seq-04-img0005",
+      "frameCount": 12,
+      "width": 243,
+      "height": 303
+    },
+    {
+      "name": "seq-04-img0006",
+      "frameCount": 12,
+      "width": 243,
+      "height": 302
+    },
+    {
+      "name": "seq-04-img0007",
+      "frameCount": 12,
+      "width": 243,
+      "height": 302
+    },
+    {
+      "name": "seq-04-img0008",
+      "frameCount": 12,
+      "width": 243,
+      "height": 302
+    },
+    {
+      "name": "seq-04-img0009",
+      "frameCount": 12,
+      "width": 243,
+      "height": 302
+    },
+    {
+      "name": "seq-04-img01",
+      "frameCount": 15,
+      "width": 238,
+      "height": 267
+    },
+    {
+      "name": "seq-06-05-img0002",
+      "frameCount": 15,
+      "width": 246,
+      "height": 262
+    },
+    {
+      "name": "seq-06-05-img0003",
+      "frameCount": 15,
+      "width": 249,
+      "height": 255
+    },
+    {
+      "name": "seq-06-05-img0004",
+      "frameCount": 15,
+      "width": 249,
+      "height": 259
+    },
+    {
+      "name": "seq-06-07-img0002",
+      "frameCount": 6,
+      "width": 339,
+      "height": 266
+    },
+    {
+      "name": "seq-06-07-img0003",
+      "frameCount": 8,
+      "width": 340,
+      "height": 266
+    },
+    {
+      "name": "seq-06-08-img0001",
+      "frameCount": 9,
+      "width": 307,
+      "height": 272
+    },
+    {
+      "name": "seq-06-08-img0002",
+      "frameCount": 26,
+      "width": 132,
+      "height": 187
+    },
+    {
+      "name": "seq-06-08-img0003",
+      "frameCount": 24,
+      "width": 176,
+      "height": 195
+    },
+    {
+      "name": "seq-06-08-img0004",
+      "frameCount": 20,
+      "width": 191,
+      "height": 209
+    },
+    {
+      "name": "seq-06-09-img0001",
+      "frameCount": 5,
+      "width": 310,
+      "height": 310
+    },
+    {
+      "name": "seq-06-09-img0002",
+      "frameCount": 5,
+      "width": 316,
+      "height": 336
+    },
+    {
+      "name": "seq-06-10-img0001",
+      "frameCount": 17,
+      "width": 210,
+      "height": 204
+    },
+    {
+      "name": "seq-06-10-img0002",
+      "frameCount": 15,
+      "width": 188,
+      "height": 218
+    },
+    {
+      "name": "seq-06-10-img0003",
+      "frameCount": 19,
+      "width": 161,
+      "height": 231
+    },
+    {
+      "name": "seq-06-11-img0001",
+      "frameCount": 10,
+      "width": 268,
+      "height": 202
+    },
+    {
+      "name": "seq-06-12-img0001",
+      "frameCount": 8,
+      "width": 288,
+      "height": 264
+    },
+    {
+      "name": "seq-06-12-img0002",
+      "frameCount": 9,
+      "width": 313,
+      "height": 261
+    },
+    {
+      "name": "seq-06-13-img0001",
+      "frameCount": 12,
+      "width": 239,
+      "height": 216
+    },
+    {
+      "name": "seq-06-13-img0002",
+      "frameCount": 18,
+      "width": 169,
+      "height": 190
+    },
+    {
+      "name": "seq-06-13-img0003",
+      "frameCount": 7,
+      "width": 285,
+      "height": 353
+    },
+    {
+      "name": "seq-06-13-img0004",
+      "frameCount": 6,
+      "width": 199,
+      "height": 232
+    },
+    {
+      "name": "seq-06-14-img0001",
+      "frameCount": 12,
+      "width": 237,
+      "height": 217
+    },
+    {
+      "name": "seq-06-16-img0001",
+      "frameCount": 15,
+      "width": 229,
+      "height": 265
+    },
+    {
+      "name": "seq-06-16-img0002",
+      "frameCount": 15,
+      "width": 243,
+      "height": 266
+    },
+    {
+      "name": "seq-06-16-img0003",
+      "frameCount": 15,
+      "width": 237,
+      "height": 262
+    },
+    {
+      "name": "seq-06-16-img0004",
+      "frameCount": 12,
+      "width": 259,
+      "height": 257
+    },
+    {
+      "name": "seq-06-16-img0005",
+      "frameCount": 15,
+      "width": 224,
+      "height": 262
+    },
+    {
+      "name": "seq-06-16-img0006",
+      "frameCount": 15,
+      "width": 223,
+      "height": 255
+    },
+    {
+      "name": "seq-06-16-img0007",
+      "frameCount": 15,
+      "width": 216,
+      "height": 248
+    },
+    {
+      "name": "seq-06-16-img0008",
+      "frameCount": 15,
+      "width": 221,
+      "height": 263
+    },
+    {
+      "name": "seq-06-img0001",
+      "frameCount": 11,
+      "width": 276,
+      "height": 257
+    },
+    {
+      "name": "seq-18-img0003",
+      "frameCount": 12,
+      "width": 236,
+      "height": 302
+    },
+    {
+      "name": "seq-19-img0001",
+      "frameCount": 12,
+      "width": 244,
+      "height": 302
+    },
+    {
+      "name": "seq-19-img0002",
+      "frameCount": 12,
+      "width": 244,
+      "height": 304
+    },
+    {
+      "name": "seq-19-img0003",
+      "frameCount": 12,
+      "width": 241,
+      "height": 333
+    },
+    {
+      "name": "seq-19-img01",
+      "frameCount": 12,
+      "width": 244,
+      "height": 302
+    },
+    {
+      "name": "seq-20-img0001",
+      "frameCount": 12,
+      "width": 266,
+      "height": 295
+    },
+    {
+      "name": "seq-20-img0002",
+      "frameCount": 12,
+      "width": 257,
+      "height": 285
+    },
+    {
+      "name": "seq-21-img0001",
+      "frameCount": 12,
+      "width": 245,
+      "height": 292
+    },
+    {
+      "name": "seq-21-img0002",
+      "frameCount": 12,
+      "width": 250,
+      "height": 282
+    },
+    {
+      "name": "seq-21-img0004",
+      "frameCount": 12,
+      "width": 245,
+      "height": 295
+    },
+    {
+      "name": "seq-21-img0005",
+      "frameCount": 17,
+      "width": 181,
+      "height": 230
+    },
+    {
+      "name": "seq-22-img0001",
+      "frameCount": 14,
+      "width": 233,
+      "height": 223
+    },
+    {
+      "name": "seq-22-img0003",
+      "frameCount": 13,
+      "width": 245,
+      "height": 291
+    },
+    {
+      "name": "seq-22-img0004",
+      "frameCount": 12,
+      "width": 234,
+      "height": 296
+    },
+    {
+      "name": "seq-22-img0005",
+      "frameCount": 12,
+      "width": 283,
+      "height": 290
+    },
+    {
+      "name": "seq-23-img0001",
+      "frameCount": 12,
+      "width": 238,
+      "height": 260
+    },
+    {
+      "name": "seq-23-img0002",
+      "frameCount": 12,
+      "width": 228,
+      "height": 264
+    },
+    {
+      "name": "seq-24-img0001",
+      "frameCount": 35,
+      "width": 128,
+      "height": 146
+    },
+    {
+      "name": "seq-24-img0002",
+      "frameCount": 14,
+      "width": 242,
+      "height": 257
+    },
+    {
+      "name": "seq-24-img0003",
+      "frameCount": 17,
+      "width": 182,
+      "height": 216
+    },
+    {
+      "name": "seq-24-img0004",
+      "frameCount": 20,
+      "width": 507,
+      "height": 305
+    },
+    {
+      "name": "seq-24-img0005",
+      "frameCount": 36,
+      "width": 129,
+      "height": 150
+    },
+    {
+      "name": "seq-24-img0006",
+      "frameCount": 31,
+      "width": 148,
+      "height": 169
+    },
+    {
+      "name": "seq-24-img0007",
+      "frameCount": 17,
+      "width": 250,
+      "height": 220
+    }
+  ],
+  "rejected": [
+    "seq-01-img0001",
+    "seq-01-img0002",
+    "seq-01-img01",
+    "seq-02-img0002",
+    "seq-18-img0002",
+    "seq-01-img0003",
+    "seq-02-img0004",
+    "seq-03-img0001",
+    "seq-03-img01",
+    "seq-04-img0002",
+    "seq-06-05-img0001",
+    "seq-06-05-img0005",
+    "seq-06-05-img0006",
+    "seq-06-07-img0001",
+    "seq-06-13-img0005",
+    "seq-06-13-img0006",
+    "seq-06-16-img0009",
+    "seq-06-16-img0010",
+    "seq-06-16-img0011",
+    "seq-20-img0003",
+    "seq-21-img0003",
+    "seq-22-img0002",
+    "seq-02-img0005",
+    "seq-04-img0003"
+  ],
+  "totalPeanutManFrames": 947
+}
